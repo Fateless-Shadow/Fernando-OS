@@ -64,6 +64,13 @@ icons.forEach(icon => {
 
     createTaskbarIcon(win, icon);
 
+    if (windowId === "settings-window") {
+      const maxBtn = win.querySelector(".max-btn");
+      if (maxBtn && !win.classList.contains("maximized")) {
+        maxBtn.click();
+      }
+    }
+
   });
 
 });
@@ -100,17 +107,7 @@ document.querySelectorAll(".min-btn").forEach(btn => {
     const win = btn.closest(".window");
     const id = win.id;
 
-    // If the user picked a new wallpaper in Settings and hasn't seen it
-    // applied yet, this is the moment it takes effect.
-    if (id === "settings-window" && pendingWallpaper && pendingWallpaper !== currentWallpaper) {
-
-      setDesktopWallpaper(pendingWallpaper);
-      pendingWallpaper = null;
-
-      const applyBtn = document.getElementById("wallpaper-apply-btn");
-      if (applyBtn) applyBtn.disabled = true;
-
-    }
+    // (Wallpaper applies immediately on button click now)
 
     const icon = document.querySelector(`[data-task="${id}"]`);
 
@@ -889,9 +886,12 @@ function buildWallpaperPicker() {
 
 document.getElementById("wallpaper-apply-btn")?.addEventListener("click", () => {
 
-  if (!pendingWallpaper) return;
+  if (!pendingWallpaper || pendingWallpaper === currentWallpaper) return;
 
-  showToast("Wallpaper will apply when Settings is minimized");
+  setDesktopWallpaper(pendingWallpaper);
+  pendingWallpaper = null;
+  
+  showToast("Wallpaper applied successfully");
 
   document.getElementById("wallpaper-apply-btn").disabled = true;
 
