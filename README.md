@@ -1,7 +1,5 @@
 # Mr.Fernando OS – Web Desktop Environment
 
-![Portfolio Screenshot](assets/images/OSs.png)
-
 A modern **web-based desktop environment** that runs directly in the browser.
 Mr.Fernando OS recreates the feel of a real operating system with a lockscreen, taskbar, desktop icons, and interactive windows.
 Most of the other projects I've built can also be integrated into this website, except for those that are not compatible with the web
@@ -12,7 +10,7 @@ The project is built to experiment with **UI design, window management, and desk
 ## 🌐 Live Demo
 
 👉 **Try Mr.Fernando OS in your browser:**
-[View my live portfolio here!](https://Andrew-Fernando-15.github.io/Portfolio/)
+[View my live portfolio here!](https://Fateless-Shadow.github.io/Fernando-OS)
 
 ---
 
