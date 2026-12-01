@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Mr.Fernando OS</title>
+    <link rel="icon" type="image/png" href="assets/images/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&display=swap" rel="stylesheet">
@@ -13,343 +14,444 @@
 
 <body>
 
-<div class="desktop">
+    <div class="desktop">
 
-    <div class="icon-column">
+        <div class="icon-column">
 
-        <button class="icon" data-app="click-to-grow" data-window="grow-window" data-type="app">
-            <img src="assets/icons/flower.png" alt="Click To Grow Flower" />
-            <span>Click To Grow</span>
-        </button>
+            <button class="icon" data-app="click-to-grow" data-window="grow-window" data-type="app">
+                <img src="assets/icons/flower.png" alt="Click To Grow Flower" />
+                <span>Click To Grow</span>
+            </button>
 
-        <button class="icon" data-app="about" data-window="about-window" data-type="card">
-            <img src="assets/icons/Aboutme.png" alt="About Andrew" />
-            <span>About Me</span>
-        </button>
+            <button class="icon" data-app="about" data-window="about-window" data-type="card">
+                <img src="assets/icons/Aboutme.png" alt="About Andrew" />
+                <span>About Me</span>
+            </button>
 
-        <button class="icon" data-app="terminal" data-window="cmd-window" data-type="app">
-            <img src="assets/icons/arch.png">
-            <span>Terminal</span>
-        </button>
+            <button class="icon" data-app="terminal" data-window="cmd-window" data-type="app">
+                <img src="assets/icons/arch.png">
+                <span>Terminal</span>
+            </button>
 
-        <button class="icon" data-app="files" data-window="explorer-window" data-type="app">
-            <img src="assets/icons/File.png" alt="Files" />
-            <span>Files</span>
-        </button>
+            <button class="icon" data-app="files" data-window="explorer-window" data-type="app">
+                <img src="assets/icons/File.png" alt="Files" />
+                <span>Files</span>
+            </button>
 
-    </div>
-
-</div>
-
-
-<!-- WINDOWS -->
-
-<div class="window hidden window-social" id="git-window">
-
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
         </div>
-        <span>GitHub</span>
+
     </div>
 
-    <div class="window-body github-body">
-        
-        <!-- GitHub Profile Container -->
-        <div class="github-profile-container">
-            
-            <!-- Left Column -->
-            <div class="github-left-column">
-                
-                <!-- Avatar -->
-                <div class="github-avatar-container">
-                    <img src="assets/images/Andrew.jpg" alt="Profile" class="github-avatar">
-                </div>
 
-                <!-- Username -->
-                <h3 class="github-username">andrew-fernando-15</h3>
+    <!-- WINDOWS -->
 
-                <!-- Join Date -->
-                <p class="github-join-date">Joined 2024</p>
+    <div class="window hidden window-social" id="git-window">
 
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
             </div>
-
-            <!-- Right Column -->
-            <div class="github-right-column">
-                
-                <!-- Full Name -->
-                <h2 class="github-full-name">Andrew Amirtharaj Fernando</h2>
-
-                <!-- Bio -->
-                <p class="github-bio">
-                    AI Engineer • Web Developer<br>
-                    Building intelligent tools and creative software.
-                </p>
-
-                <!-- Stats -->
-                <div class="github-stats">
-                    <div class="github-stat-item">
-                        <span class="github-stat-number">6</span>
-                        <span class="github-stat-label">repositories</span>
-                    </div>
-                    <span class="github-stat-separator">•</span>
-                    <div class="github-stat-item">
-                        <span class="github-stat-number">5</span>
-                        <span class="github-stat-label">followers</span>
-                    </div>
-                    <span class="github-stat-separator">•</span>
-                    <div class="github-stat-item">
-                        <span class="github-stat-number">5</span>
-                        <span class="github-stat-label">following</span>
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="github-action-buttons">
-                    <button class="github-btn github-btn-projects" id="github-view-projects">View Projects</button>
-                    <button class="github-btn github-btn-message" id="github-message">Message</button>
-                    <button class="github-btn github-btn-open" id="github-open">Open GitHub</button>
-                </div>
-
-            </div>
-
+            <span>GitHub</span>
         </div>
 
-    </div>
+        <div class="window-body github-body">
 
-</div>
+            <!-- GitHub Profile Container -->
+            <div class="github-profile-container">
 
+                <!-- Left Column -->
+                <div class="github-left-column">
 
-<div class="window hidden window-social" id="portfolio-window">
+                    <!-- Avatar -->
+                    <div class="github-avatar-container">
+                        <img src="assets/images/Andrew.jpg" alt="Profile" class="github-avatar">
+                    </div>
 
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
-        </div>
-        <span>Projects</span>
-    </div>
+                    <!-- Username -->
+                    <h3 class="github-username">andrew-fernando-15</h3>
 
-    <div class="window-body portfolio-body">
+                    <!-- Join Date -->
+                    <p class="github-join-date">Joined 2024</p>
 
-        <div class="portfolio-tabs" id="portfolio-tabs">
-            <button class="tab-btn active" data-filter="all">All</button>
-            <button class="tab-btn" data-filter="desktop-os">Desktop OS</button>
-            <button class="tab-btn" data-filter="experiments">Experiments</button>
-        </div>
-
-        <div class="portfolio-grid" id="portfolio-grid">
-            
-            <!-- Project Card : Samurai OS -->
-            <div class="project-card" data-category="desktop-os">
-                <div class="project-preview">
-                    <img src="assets/images/homescreen.png" alt="Samurai OS Desktop" class="project-image">
                 </div>
-                <div class="project-brief">
-                    <h3 class="project-title">Andrew OS</h3>
-                    <p class="project-description">A web-based operating system interface with a minimal Samurai aesthetic, featuring draggable windows, a taskbar, and built-in apps.</p>
-                </div>
-                <div class="project-expanded" style="display: none;">
-                    <img src="assets/images/homescreen.png" alt="Samurai OS Desktop" class="project-expanded-image">
-                    <h3>Samurai OS</h3>
-                    <p>
-                    Samurai OS is a browser-based desktop environment that simulates an operating system experience.
-                    It features a desktop layout with icons, draggable application windows, a taskbar, and built-in tools
-                    like a terminal and interactive apps. The project focuses on recreating the feel of a lightweight
-                    operating system while running entirely in the browser.
+
+                <!-- Right Column -->
+                <div class="github-right-column">
+
+                    <!-- Full Name -->
+                    <h2 class="github-full-name">Andrew Amirtharaj Fernando</h2>
+
+                    <!-- Bio -->
+                    <p class="github-bio">
+                        AI Engineer • Web Developer<br>
+                        Building intelligent tools and creative software.
                     </p>
-                    <p>
-                    The interface is inspired by classic desktop environments while maintaining a clean and modern
-                    Samurai-themed design. Users can open applications inside the desktop, interact with windows,
-                    and explore different features without leaving the page.
+
+                    <!-- Stats -->
+                    <div class="github-stats">
+                        <div class="github-stat-item">
+                            <span class="github-stat-number">6</span>
+                            <span class="github-stat-label">repositories</span>
+                        </div>
+                        <span class="github-stat-separator">•</span>
+                        <div class="github-stat-item">
+                            <span class="github-stat-number">5</span>
+                            <span class="github-stat-label">followers</span>
+                        </div>
+                        <span class="github-stat-separator">•</span>
+                        <div class="github-stat-item">
+                            <span class="github-stat-number">5</span>
+                            <span class="github-stat-label">following</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="github-action-buttons">
+                        <button class="github-btn github-btn-projects" id="github-view-projects">View Projects</button>
+                        <button class="github-btn github-btn-message" id="github-message">Message</button>
+                        <button class="github-btn github-btn-open" id="github-open">Open GitHub</button>
+                    </div>
+
+                    <div class="github-repos-section">
+                        <h3 class="github-repos-heading">Repositories</h3>
+                        <div id="github-repos-list" class="github-repos-list"></div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="window hidden window-social" id="portfolio-window">
+
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
+            </div>
+            <span>Projects</span>
+        </div>
+
+        <div class="window-body portfolio-body">
+
+            <div class="portfolio-toolbar">
+                <div class="portfolio-tabs" id="portfolio-tabs">
+                    <button class="tab-btn active" data-filter="all">All</button>
+                    <button class="tab-btn" data-filter="desktop-os">Desktop OS</button>
+                    <button class="tab-btn" data-filter="experiments">Experiments</button>
+                    <button class="tab-btn" data-filter="games">Games</button>
+                </div>
+                <input id="portfolio-search-input" class="portfolio-search-input" type="search"
+                    placeholder="Search projects, tech, category..." aria-label="Search portfolio projects">
+            </div>
+
+            <div class="portfolio-grid" id="portfolio-grid">
+
+                <!-- Project Card : Samurai OS -->
+                <div class="project-card" data-category="desktop-os">
+                    <div class="project-preview">
+                        <img src="assets/images/homescreen.png" alt="Samurai OS Desktop" class="project-image">
+                    </div>
+                    <div class="project-brief">
+                        <h3 class="project-title">Andrew OS</h3>
+                        <p class="project-description">A web-based operating system interface with a minimal Samurai
+                            aesthetic, featuring draggable windows, a taskbar, and built-in apps.</p>
+                    </div>
+                    <div class="project-expanded" style="display: none;">
+                        <img src="assets/images/homescreen.png" alt="Samurai OS Desktop" class="project-expanded-image">
+                        <h3>Samurai OS</h3>
+                        <p>
+                            Samurai OS is a browser-based desktop environment that simulates an operating system
+                            experience.
+                            It features a desktop layout with icons, draggable application windows, a taskbar, and
+                            built-in tools
+                            like a terminal and interactive apps. The project focuses on recreating the feel of a
+                            lightweight
+                            operating system while running entirely in the browser.
+                        </p>
+                        <p>
+                            The interface is inspired by classic desktop environments while maintaining a clean and
+                            modern
+                            Samurai-themed design. Users can open applications inside the desktop, interact with
+                            windows,
+                            and explore different features without leaving the page.
+                        </p>
+                        <p class="tech-stack">
+                            <strong>Tech:</strong> HTML, CSS, JavaScript
+                        </p>
+                        <div class="project-buttons">
+                            <a href="https://andrew-fernando-15.github.io/Portfolio-3/" target="_blank"
+                                rel="noopener noreferrer" class="project-btn live-btn">
+                                Live Project
+                            </a>
+                            <a href="https://github.com/Andrew-Fernando-15/" target="_blank"
+                                rel="noopener noreferrer" class="project-btn github-btn">
+                                GitHub
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Card 2 -->
+                <div class="project-card" data-category="desktop-os">
+                    <div class="project-preview">
+                        <img src="assets/images/WinXP.png" alt="AndrewXP - Windows XP Web Desktop"
+                            class="project-image">
+                    </div>
+                    <div class="project-brief">
+                        <h3 class="project-title">AndrewXP - Windows XP Web Desktop</h3>
+                        <p class="project-description">A nostalgic Windows XP style web desktop with Start Menu,
+                            draggable windows, and a command prompt.</p>
+                    </div>
+                    <div class="project-expanded" style="display: none;">
+                        <img src="assets/images/WinXP.png" alt="AndrewXP - Windows XP Web Desktop"
+                            class="project-expanded-image">
+                        <h3>AndrewXP - Windows XP Web Desktop</h3>
+                        <p>A nostalgic Windows XP style web desktop recreated in the browser. It includes a working
+                            Start Menu, draggable windows, classic UI elements, and a command prompt to simulate the
+                            Windows XP experience.</p>
+                        <p class="tech-stack"><strong>Tech:</strong> HTML5, CSS3, JavaScript</p>
+                        <div class="project-buttons">
+                            <a href="https://Andrew-Fernando-15.github.io/Portfolio-Win-Xp/intro.html" target="_blank"
+                                rel="noopener noreferrer" class="project-btn live-btn">Live</a>
+                            <a href="https://github.com/Andrew-Fernando-15/Portfolio-Win-Xp-" target="_blank"
+                                rel="noopener noreferrer" class="project-btn github-btn">GitHub</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Card 3 -->
+                <div class="project-card" data-category="experiments">
+                    <div class="project-preview">
+                        <img src="assets/images/Grow.png" alt="Click to Grow Flower" class="project-image">
+                    </div>
+                    <div class="project-brief">
+                        <h3 class="project-title">Click to Grow Flower</h3>
+                        <p class="project-description">Click anywhere on the canvas to grow a new flower, and use the
+                            “clean the screen” button to reset the canvas.</p>
+                    </div>
+                    <div class="project-expanded" style="display: none;">
+                        <img src="assets/images/Grow.png" alt="Click to Grow Flower" class="project-expanded-image">
+                        <h3>Click to Grow Flower</h3>
+                        <p>An interactive WebGL sketch where you draw with procedural flowers using a custom GLSL
+                            fragment shader and Three.js.
+                            Click anywhere on the canvas to grow a new flower, and use the “clean the screen” button to
+                            reset the canvas. Click or tap anywhere to grow randomized flowers with stems on a
+                            full-screen canvas.
+                        </p>
+                        <p class="tech-stack"><strong>Tech:</strong> HTML5, CSS3, JavaScript</p>
+                        <div class="project-buttons">
+                            <a href="https://Andrew-Fernando-15.github.io/Click-to-grow-flower/" target="_blank"
+                                rel="noopener noreferrer" class="project-btn live-btn">Live</a>
+                            <a href="https://github.com/Andrew-Fernando-15/Click-to-grow-flower" target="_blank"
+                                rel="noopener noreferrer" class="project-btn github-btn">GitHub</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="portfolio-empty-state" class="portfolio-empty-state hidden">No matching projects found.</div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ABOUT ME CARD WINDOW -->
+    <div class="window hidden window-card" id="about-window">
+
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
+            </div>
+            <span>About</span>
+        </div>
+
+        <div class="window-body about-window-body">
+            <!-- Card container with perspective for 3D flip -->
+            <div class="card-container" style="perspective: 1000px; width: 420px; height: 240px; margin: auto;">
+
+                <div class="card" id="aboutCard">
+
+                    <!-- FRONT SIDE -->
+                    <div class="card-face card-front">
+                        <div class="card-left">
+                            <img src="assets/images/logo.png" alt="Logo" class="card-logo">
+                        </div>
+                        <div class="card-right">
+                            <h2 class="card-name">Andrew Fernando</h2>
+                            <p class="card-role">Computer Engineering Student · AI &amp; Web Developer</p>
+                        </div>
+                        <button class="flip-btn front-arrow" aria-label="Flip to back" onclick="flipCard()">→</button>
+                    </div>
+
+                    <!-- BACK SIDE -->
+                    <div class="card-face card-back">
+                        <h3 class="card-back-name">Andrew Amirtharaj Fernando</h3>
+                        <p class="card-label">About / Contact</p>
+                        <div class="card-info">
+                            <p><b>Education / Status:</b> Computer Engineering Student</p>
+                            <p><b>Skills:</b> HTML5, CSS3, JavaScript, Three.js, GLSL</p>
+                            <p><b>GitHub:</b> Andrew-Fernando-15</p>
+                            <p><b>LinkedIn:</b> linkedin.com/in/andrew-fernando</p>
+                            <p><b>Contact:</b> andrewafdo@gmail.com</p>
+                            <p><b>Location:</b> Mumbai, Maharashtra, India</p>
+                        </div>
+                        <button class="flip-btn back-arrow" aria-label="Flip to front" onclick="flipCard()">←</button>
+                    </div>
+
+                </div>
+
+            </div>
+            <div class="about-quick-links">
+                <button type="button" class="afos-inline-btn" data-launch="projects">Projects</button>
+                <button type="button" class="afos-inline-btn" data-launch="github">GitHub</button>
+                <button type="button" class="afos-inline-btn" data-launch="linkedin">LinkedIn</button>
+                <button type="button" class="afos-inline-btn" data-launch="files">Project Drive</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="window hidden window-app" id="cmd-window">
+
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
+            </div>
+            <span>Command Prompt</span>
+        </div>
+
+        <div class="window-body cmd-body">
+
+            <div id="cmd-output"></div>
+
+            <div class="cmd-input-line">
+                <span>C:\></span>
+                <input id="cmd-input" autocomplete="off">
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="window hidden window-social" id="linkedin-window">
+
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
+            </div>
+            <span>LinkedIn</span>
+        </div>
+
+        <div class="window-body linkedin-body">
+
+            <!-- Cover Banner -->
+            <div class="linkedin-cover-banner"></div>
+
+            <!-- Profile Section -->
+            <div class="linkedin-profile-section">
+
+                <!-- Profile Image -->
+                <div class="linkedin-profile-pic-container">
+                    <img src="assets/images/Andrew.jpg" alt="Profile" class="linkedin-profile-pic">
+                </div>
+
+                <!-- Profile Info -->
+                <div class="linkedin-profile-info">
+                    <h2 class="linkedin-name">Andrew Amirtharaj Fernando</h2>
+                    <p class="linkedin-headline">Computer Engineering Student | AI Developer | AI Enthusiast</p>
+
+                    <div class="linkedin-location-connections">
+                        <span class="linkedin-location">Mumbai, India</span>
+                        <span class="linkedin-bullet">•</span>
+                        <span class="linkedin-connections">500+ connections</span>
+                    </div>
+
+                    <p class="linkedin-bio">
+                        I turn ideas into intelligent tools.<br>AI engineer exploring where code learns and systems
+                        think.
                     </p>
-                    <p class="tech-stack">
-                        <strong>Tech:</strong> HTML, CSS, JavaScript
-                    </p>
-                    <div class="project-buttons">
-                        <a href="https://andrew-fernando-15.github.io/Portfolio-3/" target="_blank" class="project-btn live-btn">
-                            Live Project
-                        </a>
-                        <a href="https://github.com/Andrew-Fernando-15/" target="_blank" class="project-btn github-btn">
-                            GitHub
-                        </a>
+
+                    <!-- Action Buttons -->
+                    <div class="linkedin-action-buttons">
+                        <button class="linkedin-btn linkedin-btn-connect" id="linkedin-connect">Connect</button>
+                        <button class="linkedin-btn linkedin-btn-message" id="linkedin-message">Message</button>
+                        <button class="linkedin-btn linkedin-btn-portfolio" id="linkedin-portfolio">View
+                            Portfolio</button>
                     </div>
-                </div>
-            </div>
-
-            <!-- Project Card 2 -->
-            <div class="project-card" data-category="desktop-os">
-                <div class="project-preview">
-                    <img src="assets/images/WinXP.png" alt="AndrewXP - Windows XP Web Desktop" class="project-image">
-                </div>
-                <div class="project-brief">
-                    <h3 class="project-title">AndrewXP - Windows XP Web Desktop</h3>
-                    <p class="project-description">A nostalgic Windows XP style web desktop with Start Menu, draggable windows, and a command prompt.</p>
-                </div>
-                <div class="project-expanded" style="display: none;">
-                    <img src="assets/images/WinXp.png" alt="AndrewXP - Windows XP Web Desktop" class="project-expanded-image">
-                    <h3>AndrewXP - Windows XP Web Desktop</h3>
-                    <p>A nostalgic Windows XP style web desktop recreated in the browser. It includes a working Start Menu, draggable windows, classic UI elements, and a command prompt to simulate the Windows XP experience.</p>
-                    <p class="tech-stack"><strong>Tech:</strong> HTML5, CSS3, JavaScript</p>
-                    <div class="project-buttons">
-                        <a href="https://Andrew-Fernando-15.github.io/Portfolio-Win-Xp/intro.html" target="_blank" class="project-btn live-btn">Live</a>
-                        <a href="https://github.com/Andrew-Fernando-15/Portfolio-Win-Xp-" target="_blank" class="project-btn github-btn">GitHub</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Project Card 3 -->
-            <div class="project-card" data-category="experiments">
-                <div class="project-preview">
-                    <img src="assets/images/Grow.png" alt="AndrewXP - Windows XP Web Desktop" class="project-image">
-                </div>
-                <div class="project-brief">
-                    <h3 class="project-title">Click to Grow Flower</h3>
-                    <p class="project-description">Click anywhere on the canvas to grow a new flower, and use the “clean the screen” button to reset the canvas.</p>
-                </div>
-                <div class="project-expanded" style="display: none;">
-                    <img src="assets/images/Grow.png" alt="Click" class="project-expanded-image">
-                    <h3>Click to Grow Flower</h3>
-                    <p>An interactive WebGL sketch where you draw with procedural flowers using a custom GLSL fragment shader and Three.js.
-Click anywhere on the canvas to grow a new flower, and use the “clean the screen” button to reset the canvas. Click or tap anywhere to grow randomized flowers with stems on a full-screen canvas.
-                    </p>
-                    <p class="tech-stack"><strong>Tech:</strong> HTML5, CSS3, JavaScript</p>
-                    <div class="project-buttons">
-                        <a href="https://Andrew-Fernando-15.github.io/Click-to-grow-flower/" target="_blank" class="project-btn live-btn">Live</a>
-                        <a href="https://github.com/Andrew-Fernando-15/Click-to-grow-flower" target="_blank" class="project-btn github-btn">GitHub</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- ABOUT ME CARD WINDOW -->
-<div class="window hidden window-card" id="about-window">
-
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
-        </div>
-        <span>About</span>
-    </div>
-
-    <div class="window-body">
-        <!-- Card container with perspective for 3D flip -->
-        <div class="card-container" style="perspective: 1000px; width: 420px; height: 240px; margin: auto;">
-
-            <div class="card" id="aboutCard">
-
-                <!-- FRONT SIDE -->
-                <div class="card-face card-front">
-                    <div class="card-left">
-                        <img src="assets/images/logo.png" alt="Logo" class="card-logo">
-                    </div>
-                    <div class="card-right">
-                        <h2 class="card-name">Andrew Fernando</h2>
-                        <p class="card-role">Developer / Student</p>
-                    </div>
-                    <button class="flip-btn front-arrow" aria-label="Flip to back" onclick="flipCard()">→</button>
-                </div>
-
-                <!-- BACK SIDE -->
-                <div class="card-face card-back">
-                    <h3 class="card-back-name">Andrew Amirtharaj Fernando</h3>
-                    <p class="card-label">About / Contact</p>
-                    <div class="card-info">
-                        <p><b>Status:</b>    Student</p>
-                        <p><b>GitHub:</b>Andrew-Fernando-15</p>
-                        <p><b>LinkedIn:</b>linkedin.com/in/andrew-fernando</p>
-                        <p><b>Contact:</b>andrewafdo@gmail.com</p>
-                        <p><b>Location:</b> Mumbai, Maharashtra, India</p>
-                    </div>
-                    <button class="flip-btn back-arrow" aria-label="Flip to front" onclick="flipCard()">←</button>
                 </div>
 
             </div>
 
         </div>
-    </div>
-</div>
-
-
-<div class="window hidden window-app" id="cmd-window">
-
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
-        </div>
-        <span>Command Prompt</span>
-    </div>
-
-    <div class="window-body cmd-body">
-
-        <div id="cmd-output"></div>
-
-        <div class="cmd-input-line">
-            <span>C:\></span>
-            <input id="cmd-input" autocomplete="off">
-        </div>
 
     </div>
 
-</div>
 
+    <div class="window hidden window-social" id="instagram-window">
 
-<div class="window hidden window-social" id="linkedin-window">
-
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
-        </div>
-        <span>LinkedIn</span>
-    </div>
-
-    <div class="window-body linkedin-body">
-        
-        <!-- Cover Banner -->
-        <div class="linkedin-cover-banner"></div>
-
-        <!-- Profile Section -->
-        <div class="linkedin-profile-section">
-            
-            <!-- Profile Image -->
-            <div class="linkedin-profile-pic-container">
-                <img src="assets/images/Andrew.jpg" alt="Profile" class="linkedin-profile-pic">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
             </div>
+            <span>Instagram</span>
+        </div>
 
-            <!-- Profile Info -->
-            <div class="linkedin-profile-info">
-                <h2 class="linkedin-name">Andrew Amirtharaj Fernando</h2>
-                <p class="linkedin-headline">Computer Engineering Student | AI Developer | AI Enthusiast</p>
-                
-                <div class="linkedin-location-connections">
-                    <span class="linkedin-location">Mumbai, India</span>
-                    <span class="linkedin-bullet">•</span>
-                    <span class="linkedin-connections">500+ connections</span>
+        <div class="window-body instagram-body">
+
+            <!-- Profile Header -->
+            <div class="instagram-profile-header">
+                <div class="profile-pic-container">
+                    <img src="assets/images/User-0.png" alt="Profile" class="profile-pic">
                 </div>
 
-                <p class="linkedin-bio">
-                    I turn ideas into intelligent tools.<br>AI engineer exploring where code learns and systems think.
-                </p>
+                <div class="profile-info">
+                    <div class="username-section">
+                        <h2 class="username">andrew__263739</h2>
+                    </div>
 
-                <!-- Action Buttons -->
-                <div class="linkedin-action-buttons">
-                    <button class="linkedin-btn linkedin-btn-connect" id="linkedin-connect">Connect</button>
-                    <button class="linkedin-btn linkedin-btn-message" id="linkedin-message">Message</button>
-                    <button class="linkedin-btn linkedin-btn-portfolio" id="linkedin-portfolio">View Portfolio</button>
+                    <div class="stats-section">
+                        <div class="stat">
+                            <span class="stat-number">0</span>
+                            <span class="stat-label">Posts</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">176</span>
+                            <span class="stat-label">Followers</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">226</span>
+                            <span class="stat-label">Following</span>
+                        </div>
+                    </div>
+
+                    <div class="bio-section">
+                        <p class="bio-title">Student Developer</p>
+                        <p class="bio-text">Computer Engineer</p>
+                        <p class="bio-text">AI Projects</p>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="instagram-view-work">View Work</button>
+                        <button class="btn btn-neutral" id="instagram-message">Message</button>
+                        <button class="btn btn-outline" id="instagram-open">Open Instagram</button>
+                    </div>
                 </div>
             </div>
 
@@ -357,695 +459,1124 @@ Click anywhere on the canvas to grow a new flower, and use the “clean the scre
 
     </div>
 
-</div>
 
+    <div class="window hidden window-app" id="explorer-window" tabindex="-1">
 
-<div class="window hidden window-social" id="instagram-window">
-
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
-        </div>
-        <span>Instagram</span>
-    </div>
-
-    <div class="window-body instagram-body">
-        
-        <!-- Profile Header -->
-        <div class="instagram-profile-header">
-            <div class="profile-pic-container">
-                <img src="assets/images/User-0.png" alt="Profile" class="profile-pic">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
             </div>
-            
-            <div class="profile-info">
-                <div class="username-section">
-                    <h2 class="username">andrew__263739</h2>
+            <span id="explorer-window-title">AF-OS Files — Local Disk (A:)</span>
+        </div>
+
+        <div class="window-body explorer-body">
+            <!-- Windows Explorer Upper Navigation Area: Back/Forward/Up + Address Path Bar + Search -->
+            <div class="explorer-nav-bar" role="navigation" aria-label="Explorer navigation and address bar">
+                <div class="explorer-history-btns">
+                    <button class="explorer-nav-btn" id="explorer-back" type="button" title="Back" aria-label="Back" disabled>
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M13 8H3.5" />
+                            <path d="M7.5 4L3.5 8l4 4" />
+                        </svg>
+                    </button>
+                    <button class="explorer-nav-btn" id="explorer-forward" type="button" title="Forward" aria-label="Forward" disabled>
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 8h9.5" />
+                            <path d="M8.5 4l4 4-4 4" />
+                        </svg>
+                    </button>
+                    <button class="explorer-nav-btn" id="explorer-up" type="button" title="Up" aria-label="Up one level" disabled>
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M8 13V3.5" />
+                            <path d="M4 7.5L8 3.5l4 4" />
+                        </svg>
+                    </button>
                 </div>
-                
-                <div class="stats-section">
-                    <div class="stat">
-                        <span class="stat-number">0</span>
-                        <span class="stat-label">Posts</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-number">176</span>
-                        <span class="stat-label">Followers</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-number">226</span>
-                        <span class="stat-label">Following</span>
-                    </div>
+
+                <!-- Interactive Explorer Address / Path Bar -->
+                <div class="explorer-address-box">
+                    <span class="explorer-address-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+                            <rect x="2" y="4" width="12" height="8" rx="1.5" />
+                            <path d="M2 9.5h12" />
+                            <circle cx="11.5" cy="10.75" r="0.5" fill="currentColor" stroke="none" />
+                        </svg>
+                    </span>
+                    <nav class="explorer-breadcrumb" id="explorer-breadcrumb" aria-label="Address bar path"></nav>
+                    <button class="explorer-address-refresh" id="explorer-refresh" type="button" title="Refresh from GitHub" aria-label="Refresh from GitHub">
+                        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M13.5 3.5v3.5h-3.5" />
+                            <path d="M12.6 9.5a5 5 0 1 1-1.2-5.1L13.5 7" />
+                        </svg>
+                    </button>
                 </div>
-                
-                <div class="bio-section">
-                    <p class="bio-title">Student Developer</p>
-                    <p class="bio-text">Computer Engineer</p>
-                    <p class="bio-text">AI Projects</p>
-                </div>
-                
-                <div class="action-buttons">
-                    <button class="btn btn-primary" id="instagram-view-work">View Work</button>
-                    <button class="btn btn-neutral" id="instagram-message">Message</button>
-                    <button class="btn btn-outline" id="instagram-open">Open Instagram</button>
+
+                <!-- Right Search Field -->
+                <div class="explorer-search-box">
+                    <svg class="explorer-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <circle cx="7" cy="7" r="4.5" />
+                        <path d="M10.5 10.5L14 14" stroke-linecap="round" />
+                    </svg>
+                    <input id="explorer-search-input" type="search" class="explorer-search" placeholder="Search Local Disk (A:)..." aria-label="Search current Explorer location">
                 </div>
             </div>
-        </div>
-        
-    </div>
 
-</div>
-
-
-<div class="window hidden window-app" id="explorer-window">
-
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
-        </div>
-        <span>File Explorer</span>
-    </div>
-
-    <div class="window-body explorer-body">
-        <!-- Toolbar -->
-        <div class="explorer-toolbar">
-            <div class="explorer-nav-group">
-                <button class="explorer-btn explorer-btn-icon" id="explorer-back" title="Back">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 6 9 12 15 18"/></svg>
+            <!-- Flat Explorer View / Sort Command Strip -->
+            <div class="explorer-command-bar" role="toolbar" aria-label="Explorer view and sort options">
+                <button class="explorer-cmd-btn" id="explorer-sort" type="button" title="Toggle sort order" aria-label="Sort items">
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 3v10M2.8 10.5L5 13l2.2-2.5" />
+                        <path d="M11 13V3M8.8 5.5L11 3l2.2 2.5" />
+                    </svg>
+                    <span id="explorer-sort-label">Sort: Name ↑</span>
                 </button>
-                <button class="explorer-btn explorer-btn-icon" title="Forward" disabled>
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+                <div class="explorer-cmd-sep" aria-hidden="true"></div>
+                <button class="explorer-cmd-btn" id="explorer-view" type="button" title="Switch between Details and Icons view" aria-label="Switch view mode" aria-pressed="false">
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                        <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
+                    </svg>
+                    <span id="explorer-view-label">View: Details</span>
                 </button>
+                <div class="explorer-cmd-spacer"></div>
+                <span class="explorer-readonly-tag" title="GitHub-backed read-only drive">Read-only · GitHub</span>
             </div>
-            <div class="explorer-nav-group">
-                <button class="explorer-btn explorer-btn-icon" id="explorer-view" title="View">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-                </button>
-                <button class="explorer-btn explorer-btn-icon" id="explorer-sort" title="Sort">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v14"/><path d="M5 9l3-3 3 3"/><path d="M16 18V4"/><path d="M13 15l3 3 3-3"/></svg>
-                </button>
-                <button class="explorer-btn explorer-btn-icon" id="explorer-new" title="New">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                </button>
+
+            <!-- Main Container: Expandable Tree Navigation Pane + File List Area -->
+            <div class="explorer-container">
+                <aside class="explorer-sidebar" aria-label="Folder navigation pane">
+                    <div id="explorer-tree" class="explorer-tree" role="tree" aria-label="Local Disk (A:) directory tree"></div>
+                </aside>
+
+                <div class="explorer-main">
+                    <!-- Sortable Explorer Column Headers (Details View) -->
+                    <div id="explorer-list-header" class="explorer-list-header" role="row">
+                        <button type="button" class="explorer-col-btn is-sorted" id="explorer-col-name" data-sort="name">
+                            <span>Name</span>
+                            <span class="sort-chevron" aria-hidden="true">▲</span>
+                        </button>
+                        <button type="button" class="explorer-col-btn" id="explorer-col-type" data-sort="type">
+                            <span>Type</span>
+                            <span class="sort-chevron" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="explorer-col-btn is-right" id="explorer-col-size" data-sort="size">
+                            <span>Size</span>
+                            <span class="sort-chevron" aria-hidden="true"></span>
+                        </button>
+                    </div>
+
+                    <!-- Loading / Error States -->
+                    <div id="explorer-loading" class="explorer-status-banner hidden" role="status">
+                        <span class="explorer-spinner" aria-hidden="true"></span>
+                        <span>Fetching public GitHub filesystem data...</span>
+                    </div>
+
+                    <div id="explorer-error" class="explorer-error-panel hidden" role="alert">
+                        <p id="explorer-error-msg">Unable to retrieve GitHub data.</p>
+                        <button id="explorer-retry-btn" type="button" class="afos-inline-btn is-primary">Retry</button>
+                    </div>
+
+                    <!-- File / Folder Rows (Details default, Icons toggleable) -->
+                    <div class="explorer-grid is-list" id="file-system" role="listbox" aria-label="Files and folders"></div>
+                    <div id="explorer-meta-bar" class="explorer-meta-bar"></div>
+                </div>
             </div>
-            <input type="text" class="explorer-search" placeholder="Search">
+
+            <!-- Read-only Explorer Context Menu -->
+            <div id="explorer-context-menu" class="explorer-context-menu hidden" role="menu" aria-label="File actions"></div>
         </div>
 
-        <!-- Main Container with Sidebar and File Area -->
-        <div class="explorer-container">
+    </div>
+
+
+    <div class="window hidden window-app" id="settings-window">
+
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
+            </div>
+            <span>Settings</span>
+        </div>
+
+        <div class="window-body settings-body">
+
             <!-- Sidebar -->
-            <div class="explorer-sidebar">
-                <div class="sidebar-section">
-                    <div class="sidebar-title">Favorites</div>
-                    <div class="sidebar-item" data-nav="Desktop"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg> Desktop</div>
-                    <div class="sidebar-item" data-nav="Downloads"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v9"/><polyline points="8 9 12 13 16 9"/><path d="M5 17h14"/></svg> Downloads</div>
-                    <div class="sidebar-item" data-nav="Documents"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="1.5"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg> Documents</div>
-                    <div class="sidebar-item" data-nav="Pictures"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5-4 4-3-3-5 5"/></svg> Pictures</div>
-                    <div class="sidebar-item" data-nav="Music"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg> Music</div>
-                    <div class="sidebar-item" data-nav="Videos"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="M3 10h18"/><path d="M7 6l2 4M12 6l2 4M17 6l2 4"/></svg> Videos</div>
+            <div class="settings-sidebar">
+                <input id="settings-search-input" type="search" class="settings-search" placeholder="Search settings" aria-label="Search settings">
+
+                <div class="settings-profile">
+                    <img src="assets/images/Andrew.jpg" alt="Andrew">
+                    <div class="settings-profile-info">
+                        <strong>Andrew Fernando</strong>
+                        <span>Portfolio Account</span>
+                    </div>
                 </div>
 
-                <div class="sidebar-section">
-                    <div class="sidebar-title">Locations</div>
-                    <div class="sidebar-item" data-nav="ThisPC"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10" rx="1.5"/><path d="M2 19h20"/></svg> This PC</div>
-                    <div class="sidebar-item" data-nav="Network"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3c2.5 3 2.5 15 0 18"/><path d="M12 3c-2.5 3-2.5 15 0 18"/></svg> Network</div>
-                </div>
+                <div class="settings-nav">
+                    <div class="settings-nav-item" data-pane="wifi"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
+                                height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M2 8.5a16 16 0 0 1 20 0" />
+                                <path d="M5.5 12a11 11 0 0 1 13 0" />
+                                <path d="M9 15.5a6 6 0 0 1 6 0" />
+                                <circle cx="12" cy="19" r="1" fill="currentColor" stroke="none" />
+                            </svg></span>Wi-Fi</div>
+                    <div class="settings-nav-item" data-pane="bluetooth"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
+                                height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M6.5 6.5L17.5 17.5L12 23V1L17.5 6.5L6.5 17.5" />
+                            </svg></span>Bluetooth</div>
+                    <div class="settings-nav-item" data-pane="network"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
+                                height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9" />
+                                <line x1="3" y1="12" x2="21" y2="12" />
+                                <path d="M12 3c2.5 3 2.5 15 0 18" />
+                                <path d="M12 3c-2.5 3-2.5 15 0 18" />
+                            </svg></span>Network</div>
+                    <div class="settings-nav-item" data-pane="energy"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
+                                height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <rect x="2" y="7" width="18" height="10" rx="2" />
+                                <line x1="22" y1="10" x2="22" y2="14" />
+                                <rect x="4.5" y="9.5" width="9" height="5" fill="currentColor" stroke="none" />
+                            </svg></span>Energy</div>
 
-                <div class="sidebar-section">
-                    <div class="sidebar-title">Tags</div>
-                    <div class="sidebar-tag"><span class="tag-dot" style="background:#ff5f57"></span>Urgent</div>
-                    <div class="sidebar-tag"><span class="tag-dot" style="background:#febc2e"></span>Work</div>
-                    <div class="sidebar-tag"><span class="tag-dot" style="background:#28c840"></span>Personal</div>
+                    <div class="settings-nav-divider"></div>
+
+                    <div class="settings-nav-item" data-pane="general"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
+                                height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3" />
+                                <path
+                                    d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.7 7.7 0 0 0-1.7-1L15 3.6h-4l-.4 2.4a7.7 7.7 0 0 0-1.7 1l-2.3-.9-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.75 1.7 1l.4 2.4h4l.4-2.4c.6-.25 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z" />
+                            </svg></span>General</div>
+                    <div class="settings-nav-item" data-pane="accessibility"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
+                                height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <circle cx="12" cy="7" r="1.1" fill="currentColor" stroke="none" />
+                                <path d="M7 10h10M12 10v5M9 19l3-4 3 4" />
+                            </svg></span>Accessibility</div>
+                    <div class="settings-nav-item active" data-pane="appearance"><span class="settings-nav-icon"><svg
+                                viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M12 2a10 10 0 1 0 0 20c1.5 0 2-1 2-2s-.5-1.5-.5-2.5S14 16 15 16h2a4 4 0 0 0 4-4c0-5.5-4.5-10-9-10z" />
+                                <circle cx="7.5" cy="10.5" r="1.1" fill="currentColor" stroke="none" />
+                                <circle cx="12" cy="7" r="1.1" fill="currentColor" stroke="none" />
+                                <circle cx="16.5" cy="10.5" r="1.1" fill="currentColor" stroke="none" />
+                            </svg></span>Appearance</div>
+                    <div class="settings-nav-item" data-pane="menubar"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
+                                height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <line x1="4" y1="6" x2="20" y2="6" />
+                                <line x1="4" y1="12" x2="20" y2="12" />
+                                <line x1="4" y1="18" x2="14" y2="18" />
+                            </svg></span>Menu Bar</div>
+                    <div class="settings-nav-item" data-pane="desktop"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
+                                height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="12" rx="1.5" />
+                                <line x1="8" y1="20" x2="16" y2="20" />
+                                <line x1="12" y1="16" x2="12" y2="20" />
+                            </svg></span>Desktop &amp; Dock</div>
+                    <div class="settings-nav-item" data-pane="displays"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
+                                height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <rect x="2" y="4" width="14" height="10" rx="1.5" />
+                                <rect x="9" y="10" width="14" height="10" rx="1.5" />
+                            </svg></span>Displays</div>
+                    <div class="settings-nav-item" data-pane="spotlight"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14"
+                                height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="7" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg></span>Spotlight</div>
                 </div>
             </div>
 
-            <!-- File Area -->
-            <div class="explorer-main">
-                <!-- Breadcrumb -->
-                <div class="explorer-breadcrumb" id="explorer-breadcrumb">
-                    This PC
+            <!-- Main content -->
+            <div class="settings-main">
+                <div id="settings-appearance-pane">
+                <h2 class="settings-heading">Appearance</h2>
+
+                <div class="settings-card">
+                    <div class="settings-row-title">Choose the appearance for your OS.</div>
+                    <div class="appearance-options">
+
+                        <button class="appearance-option" data-theme="auto">
+                            <div class="appearance-preview auto"></div>
+                            <span>Auto</span>
+                        </button>
+
+                        <button class="appearance-option" data-theme="light">
+                            <div class="appearance-preview light"></div>
+                            <span>Light</span>
+                        </button>
+
+                        <button class="appearance-option active" data-theme="dark">
+                            <div class="appearance-preview dark"></div>
+                            <span>Dark</span>
+                        </button>
+
+                    </div>
                 </div>
-                
-                <!-- File Grid -->
-                <div class="explorer-grid" id="file-system"></div>
+
+                <div class="settings-card">
+                    <div class="settings-row-title">Theme Color</div>
+                    <div class="accent-colors">
+                        <button class="accent-swatch multicolor" data-color="multicolor" title="Multicolor"></button>
+                        <button class="accent-swatch active" data-color="#0a84ff" style="background:#0a84ff"
+                            title="Blue"></button>
+                        <button class="accent-swatch" data-color="#7e4fd4" style="background:#7e4fd4"
+                            title="Purple"></button>
+                        <button class="accent-swatch" data-color="#ec4899" style="background:#ec4899"
+                            title="Pink"></button>
+                        <button class="accent-swatch" data-color="#ef4444" style="background:#ef4444"
+                            title="Red"></button>
+                        <button class="accent-swatch" data-color="#f97316" style="background:#f97316"
+                            title="Orange"></button>
+                        <button class="accent-swatch" data-color="#eab308" style="background:#eab308"
+                            title="Yellow"></button>
+                        <button class="accent-swatch" data-color="#22c55e" style="background:#22c55e"
+                            title="Green"></button>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-row-title">Choose your wallpaper</div>
+                    <div class="wallpaper-options" id="wallpaper-options">
+                        <!-- thumbnails injected by homescreen.js from the wallpapers[] list -->
+                    </div>
+                    <button class="wallpaper-apply-btn" id="wallpaper-apply-btn" disabled>Apply</button>
+                    <div class="wallpaper-hint">Click to apply the selected wallpaper.</div>
+                </div>
+
+                <div class="settings-card settings-toggle-row">
+                    <span>Tint window background with wallpaper color</span>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-card settings-toggle-row">
+                    <span>Show scroll bars automatically</span>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                </div>
+                <div id="settings-dynamic-pane" class="hidden"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="window hidden window-app" id="grow-window">
+
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
+            </div>
+            <span>Click To Grow</span>
+        </div>
+
+        <div class="window-body grow-body afos-iframe-host">
+            <iframe data-src="https://andrew-fernando-15.github.io/Click-to-grow-flower/" src="about:blank"
+                class="grow-iframe afos-managed-iframe" sandbox="allow-scripts allow-same-origin allow-forms"
+                title="Click To Grow Flower"></iframe>
+        </div>
+
+    </div>
+
+
+    <!-- GAMES WINDOW -->
+    <div class="window hidden window-app" id="games-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
+            </div>
+            <span>Games</span>
+        </div>
+        <div class="window-body portfolio-body">
+            <div class="portfolio-grid">
+
+                <div class="project-card" id="launch-tetris">
+                    <div class="project-preview">
+                        <img src="assets/images/tetris.jfif" alt="Tetris" class="project-image">
+                    </div>
+                    <div class="project-brief">
+                        <h3 class="project-title">Tetris</h3>
+                        <p class="project-description">Classic block stacking puzzle game. Stack and clear lines to
+                            score!</p>
+                    </div>
+                </div>
+
+                <div class="project-card" id="launch-snake">
+                    <div class="project-preview">
+                        <img src="assets/images/snake.jfif" alt="Snake" class="project-image">
+                    </div>
+                    <div class="project-brief">
+                        <h3 class="project-title">Snake</h3>
+                        <p class="project-description">Guide the snake, eat the food, don't hit the walls!</p>
+                    </div>
+                </div>
+
+                <div class="project-card" id="launch-connect4">
+                    <div class="project-preview">
+                        <img src="assets/images/connect4.jfif" alt="Connect 4" class="project-image">
+                    </div>
+                    <div class="project-brief">
+                        <h3 class="project-title">Connect 4</h3>
+                        <p class="project-description">Drop your discs, connect four in a row to win!</p>
+                    </div>
+                </div>
+
+                <div class="project-card" id="launch-wordattack">
+                    <div class="project-preview">
+                        <img src="assets/images/type.jfif" alt="Word Attack" class="project-image">
+                    </div>
+                    <div class="project-brief">
+                        <h3 class="project-title">Word Attack</h3>
+                        <p class="project-description">Form words from letters to score points!</p>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
 
-</div>
-
-
-<div class="window hidden window-app" id="settings-window">
-
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
+    <!-- TETRIS WINDOW -->
+    <div class="window hidden window-app" id="tetris-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
+            </div>
+            <span>Tetris</span>
         </div>
-        <span>Settings</span>
-    </div>
-
-    <div class="window-body settings-body">
-
-        <!-- Sidebar -->
-        <div class="settings-sidebar">
-            <input type="text" class="settings-search" placeholder="Search">
-
-            <div class="settings-profile">
-                <img src="assets/images/Andrew.jpg" alt="Andrew">
-                <div class="settings-profile-info">
-                    <strong>Andrew Fernando</strong>
-                    <span>Portfolio Account</span>
-                </div>
-            </div>
-
-            <div class="settings-nav">
-                <div class="settings-nav-item"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5a16 16 0 0 1 20 0"/><path d="M5.5 12a11 11 0 0 1 13 0"/><path d="M9 15.5a6 6 0 0 1 6 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></svg></span>Wi-Fi</div>
-                <div class="settings-nav-item"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5L17.5 17.5L12 23V1L17.5 6.5L6.5 17.5"/></svg></span>Bluetooth</div>
-                <div class="settings-nav-item"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3c2.5 3 2.5 15 0 18"/><path d="M12 3c-2.5 3-2.5 15 0 18"/></svg></span>Network</div>
-                <div class="settings-nav-item"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="10" x2="22" y2="14"/><rect x="4.5" y="9.5" width="9" height="5" fill="currentColor" stroke="none"/></svg></span>Energy</div>
-
-                <div class="settings-nav-divider"></div>
-
-                <div class="settings-nav-item"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.7 7.7 0 0 0-1.7-1L15 3.6h-4l-.4 2.4a7.7 7.7 0 0 0-1.7 1l-2.3-.9-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.75 1.7 1l.4 2.4h4l.4-2.4c.6-.25 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z"/></svg></span>General</div>
-                <div class="settings-nav-item"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7" r="1.1" fill="currentColor" stroke="none"/><path d="M7 10h10M12 10v5M9 19l3-4 3 4"/></svg></span>Accessibility</div>
-                <div class="settings-nav-item active" data-pane="appearance"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20c1.5 0 2-1 2-2s-.5-1.5-.5-2.5S14 16 15 16h2a4 4 0 0 0 4-4c0-5.5-4.5-10-9-10z"/><circle cx="7.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"/></svg></span>Appearance</div>
-                <div class="settings-nav-item"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg></span>Menu Bar</div>
-                <div class="settings-nav-item"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg></span>Desktop &amp; Dock</div>
-                <div class="settings-nav-item"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="14" height="10" rx="1.5"/><rect x="9" y="10" width="14" height="10" rx="1.5"/></svg></span>Displays</div>
-                <div class="settings-nav-item"><span class="settings-nav-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>Spotlight</div>
-            </div>
-        </div>
-
-        <!-- Main content -->
-        <div class="settings-main">
-
-            <h2 class="settings-heading">Appearance</h2>
-
-            <div class="settings-card">
-                <div class="settings-row-title">Choose the appearance for your OS.</div>
-                <div class="appearance-options">
-
-                    <button class="appearance-option" data-theme="auto">
-                        <div class="appearance-preview auto"></div>
-                        <span>Auto</span>
-                    </button>
-
-                    <button class="appearance-option" data-theme="light">
-                        <div class="appearance-preview light"></div>
-                        <span>Light</span>
-                    </button>
-
-                    <button class="appearance-option active" data-theme="dark">
-                        <div class="appearance-preview dark"></div>
-                        <span>Dark</span>
-                    </button>
-
-                </div>
-            </div>
-
-            <div class="settings-card">
-                <div class="settings-row-title">Theme Color</div>
-                <div class="accent-colors">
-                    <button class="accent-swatch multicolor" data-color="multicolor" title="Multicolor"></button>
-                    <button class="accent-swatch active" data-color="#0a84ff" style="background:#0a84ff" title="Blue"></button>
-                    <button class="accent-swatch" data-color="#7e4fd4" style="background:#7e4fd4" title="Purple"></button>
-                    <button class="accent-swatch" data-color="#ec4899" style="background:#ec4899" title="Pink"></button>
-                    <button class="accent-swatch" data-color="#ef4444" style="background:#ef4444" title="Red"></button>
-                    <button class="accent-swatch" data-color="#f97316" style="background:#f97316" title="Orange"></button>
-                    <button class="accent-swatch" data-color="#eab308" style="background:#eab308" title="Yellow"></button>
-                    <button class="accent-swatch" data-color="#22c55e" style="background:#22c55e" title="Green"></button>
-                </div>
-            </div>
-
-            <div class="settings-card">
-                <div class="settings-row-title">Choose your wallpaper</div>
-                <div class="wallpaper-options" id="wallpaper-options">
-                    <!-- thumbnails injected by homescreen.js from the wallpapers[] list -->
-                </div>
-                <button class="wallpaper-apply-btn" id="wallpaper-apply-btn" disabled>Apply</button>
-                <div class="wallpaper-hint">Click to apply the selected wallpaper.</div>
-            </div>
-
-            <div class="settings-card settings-toggle-row">
-                <span>Tint window background with wallpaper color</span>
-                <label class="switch">
-                    <input type="checkbox">
-                    <span class="slider"></span>
-                </label>
-            </div>
-
-            <div class="settings-card settings-toggle-row">
-                <span>Show scroll bars automatically</span>
-                <label class="switch">
-                    <input type="checkbox" checked>
-                    <span class="slider"></span>
-                </label>
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<div class="window hidden window-app" id="grow-window">
-
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
-        </div>
-        <span>Click To Grow</span>
-    </div>
-
-    <div class="window-body grow-body">
-        <iframe
-            src="https://andrew-fernando-15.github.io/Click-to-grow-flower/"
-            class="grow-iframe">
-        </iframe>
-    </div>
-
-</div>
-
-
-<!-- GAMES WINDOW -->
-<div class="window hidden window-app" id="games-window">
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
-        </div>
-        <span>Games</span>
-    </div>
-    <div class="window-body portfolio-body">
-        <div class="portfolio-grid">
-
-            <div class="project-card" id="launch-tetris">
-                <div class="project-preview">
-                    <img src="assets/images/tetris.jfif" class="project-image">
-                </div>
-                <div class="project-brief">
-                    <h3 class="project-title">Tetris</h3>
-                    <p class="project-description">Classic block stacking puzzle game. Stack and clear lines to score!</p>
-                </div>
-            </div>
-
-            <div class="project-card" id="launch-snake">
-                <div class="project-preview">
-                    <img src="assets/images/snake.jfif" class="project-image">
-                </div>
-                <div class="project-brief">
-                    <h3 class="project-title">Snake</h3>
-                    <p class="project-description">Guide the snake, eat the food, don't hit the walls!</p>
-                </div>
-            </div>
-
-            <div class="project-card" id="launch-connect4">
-                <div class="project-preview">
-                    <img src="assets/images/connect4.jfif" class="project-image">
-                </div>
-                <div class="project-brief">
-                    <h3 class="project-title">Connect 4</h3>
-                    <p class="project-description">Drop your discs, connect four in a row to win!</p>
-                </div>
-            </div>
-
-            <div class="project-card" id="launch-wordattack">
-                <div class="project-preview">
-                    <img src="assets/images/type.jfif" class="project-image">
-                </div>
-                <div class="project-brief">
-                    <h3 class="project-title">Word Attack</h3>
-                    <p class="project-description">Form words from letters to score points!</p>
-                </div>
-            </div>
-
+        <div class="window-body game-body afos-iframe-host">
+            <iframe data-src="https://Andrew-Fernando-15.github.io/Projects/tetris-game/index.html" src="about:blank"
+                class="game-iframe afos-managed-iframe" sandbox="allow-scripts allow-same-origin allow-forms"
+                title="Tetris"></iframe>
         </div>
     </div>
-</div>
 
-<!-- TETRIS WINDOW -->
-<div class="window hidden window-app" id="tetris-window">
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
+    <!-- SNAKE WINDOW -->
+    <div class="window hidden window-app" id="snake-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
+            </div>
+            <span>Snake</span>
         </div>
-        <span>Tetris</span>
-    </div>
-    <div class="window-body game-body">
-        <iframe src="https://Andrew-Fernando-15.github.io/Projects/tetris-game/index.html" class="game-iframe"></iframe>
-    </div>
-</div>
-
-<!-- SNAKE WINDOW -->
-<div class="window hidden window-app" id="snake-window">
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
+        <div class="window-body game-body afos-iframe-host">
+            <iframe data-src="https://Andrew-Fernando-15.github.io/Projects/snake-game/index.html" src="about:blank"
+                class="game-iframe afos-managed-iframe" sandbox="allow-scripts allow-same-origin allow-forms"
+                title="Snake"></iframe>
         </div>
-        <span>Snake</span>
     </div>
-    <div class="window-body game-body">
-        <iframe src="https://Andrew-Fernando-15.github.io/Projects/snake-game/index.html" class="game-iframe"></iframe>
-    </div>
-</div>
 
-<!-- CONNECT4 WINDOW -->
-<div class="window hidden window-app" id="connect4-window">
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
+    <!-- CONNECT4 WINDOW -->
+    <div class="window hidden window-app" id="connect4-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
+            </div>
+            <span>Connect 4</span>
         </div>
-        <span>Connect 4</span>
-    </div>
-    <div class="window-body game-body">
-        <iframe src="https://Andrew-Fernando-15.github.io/Projects/connect4-game/index.html" class="game-iframe"></iframe>
-    </div>
-</div>
-
-<div class="window hidden window-app" id="wordattack-window">
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close"></button>
-            <button class="min-btn minimize"></button>
-            <button class="max-btn maximize"></button>
+        <div class="window-body game-body afos-iframe-host">
+            <iframe data-src="https://Andrew-Fernando-15.github.io/Projects/connect4-game/index.html" src="about:blank"
+                class="game-iframe afos-managed-iframe" sandbox="allow-scripts allow-same-origin allow-forms"
+                title="Connect 4"></iframe>
         </div>
-        <span>Word Attack</span>
     </div>
-    <div class="window-body game-body">
-        <iframe src="https://Andrew-Fernando-15.github.io/Projects/wordattack-game/index.html" class="game-iframe"></iframe>
+
+    <div class="window hidden window-app" id="wordattack-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close"></button>
+                <button class="min-btn minimize"></button>
+                <button class="max-btn maximize"></button>
+            </div>
+            <span>Word Attack</span>
+        </div>
+        <div class="window-body game-body afos-iframe-host">
+            <iframe data-src="https://Andrew-Fernando-15.github.io/Projects/wordattack-game/index.html" src="about:blank"
+                class="game-iframe afos-managed-iframe" sandbox="allow-scripts allow-same-origin allow-forms"
+                title="Word Attack"></iframe>
+        </div>
     </div>
-</div>
+
+    <!-- CALCULATOR WINDOW -->
+    <div class="window hidden window-app" id="calc-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+            <span>Calculator</span>
+        </div>
+        <div class="window-body calc-body">
+            <div class="calc-screen">
+                <div id="calc-expr" class="calc-expr">&nbsp;</div>
+                <div id="calc-display" class="calc-display" aria-live="polite">0</div>
+            </div>
+            <div id="calc-keys" class="calc-keys">
+                <button type="button" class="calc-key is-fn" data-calc="clear">AC</button>
+                <button type="button" class="calc-key is-fn" data-calc="del">⌫</button>
+                <button type="button" class="calc-key is-fn" data-calc="percent">%</button>
+                <button type="button" class="calc-key is-op" data-calc="op" data-val="/">÷</button>
+                <button type="button" class="calc-key" data-calc="digit" data-val="7">7</button>
+                <button type="button" class="calc-key" data-calc="digit" data-val="8">8</button>
+                <button type="button" class="calc-key" data-calc="digit" data-val="9">9</button>
+                <button type="button" class="calc-key is-op" data-calc="op" data-val="*">×</button>
+                <button type="button" class="calc-key" data-calc="digit" data-val="4">4</button>
+                <button type="button" class="calc-key" data-calc="digit" data-val="5">5</button>
+                <button type="button" class="calc-key" data-calc="digit" data-val="6">6</button>
+                <button type="button" class="calc-key is-op" data-calc="op" data-val="-">−</button>
+                <button type="button" class="calc-key" data-calc="digit" data-val="1">1</button>
+                <button type="button" class="calc-key" data-calc="digit" data-val="2">2</button>
+                <button type="button" class="calc-key" data-calc="digit" data-val="3">3</button>
+                <button type="button" class="calc-key is-op" data-calc="op" data-val="+">+</button>
+                <button type="button" class="calc-key is-fn" data-calc="sign">±</button>
+                <button type="button" class="calc-key" data-calc="digit" data-val="0">0</button>
+                <button type="button" class="calc-key" data-calc="dot">.</button>
+                <button type="button" class="calc-key is-eq" data-calc="eq">=</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTEPAD WINDOW -->
+    <div class="window hidden window-app" id="notepad-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+            <span>Notepad</span>
+        </div>
+        <div class="window-body notepad-body">
+            <div class="notepad-toolbar">
+                <select id="notepad-select" class="notepad-select" aria-label="Open saved note"></select>
+                <button id="notepad-new-btn" type="button" class="afos-inline-btn">New</button>
+                <button id="notepad-save-btn" type="button" class="afos-inline-btn is-primary">Save</button>
+                <button id="notepad-download-btn" type="button" class="afos-inline-btn">Export .txt</button>
+            </div>
+            <div id="notepad-confirm" class="notepad-confirm hidden">
+                <span>Unsaved changes will be lost. Discard draft?</span>
+                <button id="notepad-discard-yes" type="button" class="afos-inline-btn is-primary">Discard</button>
+                <button id="notepad-discard-no" type="button" class="afos-inline-btn">Cancel</button>
+            </div>
+            <textarea id="notepad-editor" class="notepad-editor"
+                placeholder="Write a note, scratch idea, or draft... (Saved locally in browser)"
+                aria-label="Notepad text editor"></textarea>
+            <div class="notepad-status-bar">
+                <span id="notepad-save-state">Saved</span>
+                <span id="notepad-counts">0 words · 0 chars</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SYSTEM INFORMATION WINDOW -->
+    <div class="window hidden window-app" id="sysinfo-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+            <span>System Information</span>
+        </div>
+        <div class="window-body sysinfo-body">
+            <div id="sysinfo-content" class="sysinfo-grid"></div>
+        </div>
+    </div>
+
+    <!-- BROWSER / PROJECT VIEWER WINDOW -->
+    <div class="window hidden window-app" id="viewer-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+            <span>Project Viewer</span>
+        </div>
+        <div class="window-body viewer-body">
+            <div class="viewer-toolbar">
+                <select id="viewer-project-select" class="viewer-select" aria-label="Select portfolio project"></select>
+                <button id="viewer-reload-btn" type="button" class="afos-inline-btn">Reload</button>
+                <button id="viewer-source-btn" type="button" class="afos-inline-btn">Source</button>
+                <a id="viewer-external-link" class="afos-inline-btn is-primary" href="#" target="_blank"
+                    rel="noopener noreferrer">Open External</a>
+            </div>
+            <div id="viewer-meta" class="viewer-meta"></div>
+            <div class="viewer-stage">
+                <iframe id="viewer-iframe" class="viewer-iframe" src="about:blank"
+                    sandbox="allow-scripts allow-same-origin allow-forms" title="AF-OS Live Project Preview"></iframe>
+                <div id="viewer-loading" class="viewer-overlay hidden" role="status">Loading live project preview...</div>
+                <div id="viewer-error" class="viewer-overlay hidden">
+                    <div id="viewer-error-msg">Unable to load live preview inside frame.</div>
+                    <div class="viewer-error-actions">
+                        <button id="viewer-retry-btn" type="button" class="afos-inline-btn is-primary">Retry</button>
+                        <a id="viewer-fallback-ext" class="afos-inline-btn" href="#" target="_blank"
+                            rel="noopener noreferrer">Open in New Tab</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- README MARKDOWN VIEWER WINDOW (READ-ONLY) -->
+    <div class="window hidden window-app" id="readme-viewer-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+            <span id="readme-window-title">README.md</span>
+        </div>
+        <div class="window-body readme-body">
+            <div class="readme-toolbar">
+                <span id="readme-path-badge" class="readme-path-badge">Fateless-Shadow</span>
+                <span class="readme-readonly-pill">Read-only</span>
+                <button id="readme-refresh-btn" type="button" class="afos-inline-btn">Refresh</button>
+                <a id="readme-github-link" class="afos-inline-btn is-primary" href="https://github.com/Fateless-Shadow" target="_blank"
+                    rel="noopener noreferrer">Open GitHub</a>
+            </div>
+            <div id="readme-loading" class="explorer-status-banner hidden" role="status">
+                <span class="explorer-spinner" aria-hidden="true"></span>
+                <span>Loading README.md from GitHub...</span>
+            </div>
+            <div id="readme-error" class="explorer-error-panel hidden" role="alert">
+                <p id="readme-error-msg">Unable to load README.md.</p>
+                <button id="readme-retry-btn" type="button" class="afos-inline-btn is-primary">Retry</button>
+            </div>
+            <div id="readme-rendered-content" class="readme-scroll-area" tabindex="0" aria-label="Rendered README document"></div>
+        </div>
+    </div>
+
+    <!-- AF-OS IMAGE VIEWER WINDOW (READ-ONLY) -->
+    <div class="window hidden window-app" id="image-viewer-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+            <span id="image-viewer-title">AF-OS Image Viewer</span>
+        </div>
+        <div class="window-body image-viewer-body">
+            <div class="image-viewer-toolbar" role="toolbar" aria-label="Image viewer controls">
+                <button id="imgv-zoom-out" type="button" class="afos-inline-btn" title="Zoom out" aria-label="Zoom out">−</button>
+                <span id="imgv-zoom-label" class="imgv-zoom-label" aria-live="polite">Fit</span>
+                <button id="imgv-zoom-in" type="button" class="afos-inline-btn" title="Zoom in" aria-label="Zoom in">+</button>
+                <button id="imgv-fit-btn" type="button" class="afos-inline-btn" title="Fit to window" aria-label="Fit image to window">Fit</button>
+                <button id="imgv-reset-btn" type="button" class="afos-inline-btn" title="Reset zoom" aria-label="Reset zoom">Reset</button>
+                <a id="imgv-github-link" class="afos-inline-btn is-primary imgv-github-link" href="https://github.com/Fateless-Shadow" target="_blank"
+                    rel="noopener noreferrer">Open GitHub</a>
+            </div>
+            <div id="imgv-stage" class="image-viewer-stage" tabindex="0" aria-label="Image canvas">
+                <div id="imgv-loading" class="explorer-status-banner hidden" role="status">
+                    <span class="explorer-spinner" aria-hidden="true"></span>
+                    <span>Loading image from GitHub...</span>
+                </div>
+                <div id="imgv-error" class="imgv-error-fallback hidden" role="alert">
+                    <div class="imgv-fallback-icon" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="6" y="10" width="36" height="28" rx="4" />
+                            <circle cx="17" cy="20" r="3" />
+                            <path d="M10 34l10-10 7 7 5-5 10 8" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <p class="imgv-error-title">Image unavailable</p>
+                    <p id="imgv-error-msg" class="imgv-error-msg">Failed to load image from GitHub.</p>
+                    <button id="imgv-retry-btn" type="button" class="afos-inline-btn is-primary">Retry</button>
+                </div>
+                <img id="imgv-img" class="imgv-img is-fit hidden" alt="" decoding="async" referrerpolicy="no-referrer">
+            </div>
+            <div class="image-viewer-statusbar">
+                <span id="imgv-filename" class="imgv-filename">No image selected</span>
+                <span id="imgv-dimensions" class="imgv-meta">—</span>
+                <span id="imgv-size" class="imgv-meta">—</span>
+            </div>
+        </div>
+    </div>
 
 
-<header id="afos-system-bar" class="afos-system-bar" role="banner" aria-label="AF-OS System Bar">
+    <header id="afos-system-bar" class="afos-system-bar" role="banner" aria-label="AF-OS System Bar">
 
-    <!-- LEFT SECTION -->
-    <div class="afos-system-bar__left">
+        <!-- LEFT SECTION -->
+        <div class="afos-system-bar__left">
 
-        <button id="afos-start-trigger" class="afos-bar-brand" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="start-menu" aria-label="Open AF-OS Start Menu" title="Start Menu">
-            <img src="assets/images/logo.png" alt="">
-            <span>AF-OS</span>
-        </button>
-
-        <div id="afos-bar-search" class="afos-system-bar__search">
-            <button id="afos-search-trigger" class="afos-search-toggle" type="button" aria-label="Search AF-OS" title="Search apps, projects, settings">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <span class="afos-search-label">Search</span>
+            <button id="afos-start-trigger" class="afos-bar-brand" type="button" aria-haspopup="dialog"
+                aria-expanded="false" aria-controls="start-menu" aria-label="Open AF-OS Start Menu" title="Start Menu">
+                <img src="assets/images/logo.png" alt="">
+                <span>AF-OS</span>
             </button>
-            <input id="afos-bar-search-input" class="afos-search-input" type="text" placeholder="Search AF-OS..." aria-label="Search applications, projects, settings, and actions" aria-autocomplete="list" aria-controls="afos-search-results" autocomplete="off">
-            <div id="afos-search-results" class="afos-search-results hidden" role="listbox" aria-label="Search results"></div>
+
+            <div id="afos-bar-search" class="afos-system-bar__search">
+                <button id="afos-search-trigger" class="afos-search-toggle" type="button" aria-label="Search AF-OS"
+                    title="Search apps, projects, settings">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <span class="afos-search-label">Search</span>
+                </button>
+                <input id="afos-bar-search-input" class="afos-search-input" type="text" placeholder="Search AF-OS..."
+                    aria-label="Search applications, projects, settings, and actions" aria-autocomplete="list"
+                    aria-controls="afos-search-results" autocomplete="off">
+                <div id="afos-search-results" class="afos-search-results hidden" role="listbox"
+                    aria-label="Search results"></div>
+            </div>
+
+            <nav class="afos-bar-links" aria-label="Quick links">
+                <button id="afos-link-github" class="afos-bar-btn" type="button" aria-label="Open GitHub profile"
+                    title="GitHub">GitHub</button>
+                <button id="afos-link-linkedin" class="afos-bar-btn" type="button" aria-label="Open LinkedIn profile"
+                    title="LinkedIn">LinkedIn</button>
+                <button id="afos-link-help" class="afos-bar-btn" type="button" aria-label="Open AF-OS Help"
+                    title="AF-OS Help">Help</button>
+            </nav>
+
         </div>
 
-        <nav class="afos-bar-links" aria-label="Quick links">
-            <button id="afos-link-github" class="afos-bar-btn" type="button" aria-label="Open GitHub profile" title="GitHub">GitHub</button>
-            <button id="afos-link-linkedin" class="afos-bar-btn" type="button" aria-label="Open LinkedIn profile" title="LinkedIn">LinkedIn</button>
-            <button id="afos-link-help" class="afos-bar-btn" type="button" aria-label="Open AF-OS Help" title="AF-OS Help">Help</button>
-        </nav>
+        <!-- CENTER SECTION -->
+        <div class="afos-system-bar__center">
+            <div id="afos-clock-zone" class="afos-clock-zone">
+                <button id="afos-clock-trigger" class="afos-system-bar__clock" type="button" aria-haspopup="dialog"
+                    aria-expanded="false" aria-controls="afos-calendar-popup" aria-label="Toggle AF-OS Calendar"
+                    title="Hover or click to view calendar">
+                    <span id="afos-system-bar-clock">MON · 01 DEC · 00:00:00</span>
+                </button>
 
-    </div>
-
-    <!-- CENTER SECTION -->
-    <div class="afos-system-bar__center">
-        <div id="afos-clock-zone" class="afos-clock-zone">
-            <button id="afos-clock-trigger" class="afos-system-bar__clock" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-calendar-popup" aria-label="Toggle AF-OS Calendar" title="Hover or click to view calendar">
-                <span id="afos-system-bar-clock">MON · 01 DEC · 00:00:00</span>
-            </button>
-
-            <div id="afos-calendar-popup" class="afos-bar-popup afos-calendar-popup hidden" role="dialog" aria-label="AF-OS Calendar" aria-hidden="true">
-                <div class="afos-cal-header">
-                    <button id="afos-cal-prev" class="afos-cal-nav" type="button" aria-label="Previous month">&#8249;</button>
-                    <button id="afos-cal-title" class="afos-cal-title" type="button" title="Jump to current month">DECEMBER 2026</button>
-                    <button id="afos-cal-next" class="afos-cal-nav" type="button" aria-label="Next month">&#8250;</button>
+                <div id="afos-calendar-popup" class="afos-bar-popup afos-calendar-popup hidden" role="dialog"
+                    aria-label="AF-OS Calendar" aria-hidden="true">
+                    <div class="afos-cal-header">
+                        <button id="afos-cal-prev" class="afos-cal-nav" type="button"
+                            aria-label="Previous month">&#8249;</button>
+                        <button id="afos-cal-title" class="afos-cal-title" type="button"
+                            title="Jump to current month">DECEMBER 2026</button>
+                        <button id="afos-cal-next" class="afos-cal-nav" type="button"
+                            aria-label="Next month">&#8250;</button>
+                    </div>
+                    <div class="afos-cal-weekdays" aria-hidden="true">
+                        <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+                    </div>
+                    <div id="afos-cal-grid" class="afos-cal-grid"></div>
                 </div>
-                <div class="afos-cal-weekdays" aria-hidden="true">
-                    <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+            </div>
+        </div>
+
+        <!-- RIGHT SECTION -->
+        <div class="afos-system-bar__right">
+
+            <div class="afos-status-item">
+                <button id="afos-battery-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog"
+                    aria-expanded="false" aria-controls="afos-battery-popup" aria-label="Battery status: 85% simulated"
+                    title="Battery: 85% (Simulated)">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="7" width="18" height="10" rx="2" />
+                        <line x1="22" y1="10" x2="22" y2="14" />
+                        <rect x="4" y="9" width="12" height="6" rx="1" fill="currentColor" stroke="none" />
+                    </svg>
+                    <span>85%</span>
+                </button>
+                <div id="afos-battery-popup" class="afos-bar-popup afos-status-popup hidden" role="dialog"
+                    aria-label="Battery details" aria-hidden="true">
+                    <div class="afos-popup-title">Battery</div>
+                    <div class="afos-popup-value">85%</div>
+                    <div class="afos-popup-sub">Simulated power state</div>
                 </div>
-                <div id="afos-cal-grid" class="afos-cal-grid"></div>
+            </div>
+
+            <div class="afos-status-item">
+                <button id="afos-wifi-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog"
+                    aria-expanded="false" aria-controls="afos-wifi-popup"
+                    aria-label="Wi-Fi status: Connected, Signal Excellent" title="Wi-Fi: Connected (Excellent)">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 8.5a16 16 0 0 1 20 0" />
+                        <path d="M5.5 12a11 11 0 0 1 13 0" />
+                        <path d="M9 15.5a6 6 0 0 1 6 0" />
+                        <circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none" />
+                    </svg>
+                </button>
+                <div id="afos-wifi-popup" class="afos-bar-popup afos-status-popup hidden" role="dialog"
+                    aria-label="Wi-Fi details" aria-hidden="true">
+                    <div class="afos-popup-title">Wi-Fi</div>
+                    <div id="afos-wifi-state-label" class="afos-popup-value">Connected</div>
+                    <div id="afos-wifi-sub-label" class="afos-popup-sub">Signal: Excellent (Simulated)</div>
+                    <button id="afos-wifi-toggle-btn" class="afos-popup-action-btn" type="button">Disconnect</button>
+                </div>
+            </div>
+
+            <div class="afos-status-item">
+                <button id="afos-bluetooth-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog"
+                    aria-expanded="false" aria-controls="afos-bluetooth-popup" aria-label="Bluetooth status: ON"
+                    title="Bluetooth: ON (Simulated)">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5" />
+                    </svg>
+                    <span id="afos-bluetooth-bar-state">ON</span>
+                </button>
+                <div id="afos-bluetooth-popup" class="afos-bar-popup afos-status-popup hidden" role="dialog"
+                    aria-label="Bluetooth details" aria-hidden="true">
+                    <div class="afos-popup-title">Bluetooth</div>
+                    <div id="afos-bluetooth-state-label" class="afos-popup-value">Bluetooth: ON</div>
+                    <div class="afos-popup-sub">Simulated radio state</div>
+                    <button id="afos-bluetooth-toggle-btn" class="afos-popup-action-btn" type="button">Turn Off</button>
+                </div>
+            </div>
+
+            <div class="afos-status-item">
+                <button id="afos-volume-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog"
+                    aria-expanded="false" aria-controls="afos-volume-popup" aria-label="Volume control: 65%"
+                    title="Volume: 65%">
+                    <svg id="afos-volume-icon" viewBox="0 0 24 24" width="15" height="15" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path id="afos-vol-wave-1" d="M15.5 8.5a5 5 0 0 1 0 7" />
+                        <path id="afos-vol-wave-2" d="M18.5 5.5a9 9 0 0 1 0 13" />
+                    </svg>
+                    <span id="afos-volume-bar-pct">65%</span>
+                </button>
+                <div id="afos-volume-popup" class="afos-bar-popup afos-volume-popup hidden" role="dialog"
+                    aria-label="Volume control" aria-hidden="true">
+                    <div class="afos-volume-header">
+                        <span class="afos-popup-title">Volume</span>
+                        <span id="afos-volume-value" class="afos-volume-value">65%</span>
+                    </div>
+                    <div class="afos-volume-controls">
+                        <button id="afos-volume-mute-btn" class="afos-volume-mute-btn" type="button"
+                            aria-label="Toggle mute" title="Mute / Unmute">Mute</button>
+                        <input id="afos-volume-slider" class="afos-volume-slider" type="range" min="0" max="100"
+                            value="65" aria-label="Simulated system volume">
+                    </div>
+                    <div class="afos-popup-sub">Session audio level (simulated)</div>
+                </div>
+            </div>
+
+            <div class="afos-status-item">
+                <button id="afos-notif-btn" class="afos-system-bar__status afos-notif-btn" type="button"
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-notif-popup"
+                    aria-label="Notifications (0)" title="Notifications">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span id="afos-notif-badge" class="afos-notif-badge hidden" aria-hidden="true">0</span>
+                </button>
+                <div id="afos-notif-popup" class="afos-bar-popup afos-notif-popup hidden" role="dialog"
+                    aria-label="Notification Center" aria-hidden="true">
+                    <div class="afos-notif-header">
+                        <span class="afos-popup-title">Notifications</span>
+                        <button id="afos-notif-clear-btn" class="afos-notif-clear-btn" type="button" disabled>Clear all</button>
+                    </div>
+                    <div id="afos-notif-list" class="afos-notif-list"></div>
+                    <div id="afos-notif-empty" class="afos-notif-empty">No new notifications</div>
+                </div>
+            </div>
+
+        </div>
+
+    </header>
+
+    <div class="window hidden window-app" id="help-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <button class="close-btn close" aria-label="Close window"></button>
+                <button class="min-btn minimize" aria-label="Minimize window"></button>
+                <button class="max-btn maximize" aria-label="Maximize window"></button>
+            </div>
+            <span>AF-OS Help</span>
+        </div>
+        <div class="window-body help-body">
+            <div class="help-section">
+                <h3>Opening &amp; Searching</h3>
+                <ul>
+                    <li>Click <strong>AF-OS</strong> on the top-left bar to open the Start Menu (Pinned, Recent,
+                        Categories).</li>
+                    <li>Hover or click <strong>Search</strong> in the system bar to find apps, projects, settings, or
+                        actions.</li>
+                </ul>
+            </div>
+            <div class="help-section">
+                <h3>Window Controls</h3>
+                <ul>
+                    <li><strong>Move:</strong> Drag any window title bar.</li>
+                    <li><strong>Snap:</strong> Drag to the left, right, top edge, or corners to snap.</li>
+                    <li><strong>Maximize / Restore:</strong> Double-click a title bar or use the maximize control.</li>
+                    <li><strong>Resize:</strong> Drag any window edge or corner.</li>
+                </ul>
+            </div>
+            <div class="help-section">
+                <h3>Shortcuts &amp; System Bar</h3>
+                <ul>
+                    <li><strong>Ctrl + Alt + Tab:</strong> Quick Switch between open &amp; minimized windows.</li>
+                    <li><strong>Ctrl + Shift + W:</strong> Close the active window.</li>
+                    <li><strong>Ctrl + Alt + E</strong> / <strong>Ctrl + Alt + I:</strong> Open Files or Settings.</li>
+                    <li><strong>Ctrl + Alt + D</strong> / <strong>Ctrl + Alt + L:</strong> Show Desktop or Lock AF-OS.</li>
+                    <li><strong>Esc:</strong> Dismiss Quick Switch, open menus, popups, or active interactions.</li>
+                    <li><strong>Clock:</strong> Hover or click for the calendar; click status icons for simulated
+                        controls.</li>
+                </ul>
             </div>
         </div>
     </div>
 
-    <!-- RIGHT SECTION -->
-    <div class="afos-system-bar__right">
 
-        <div class="afos-status-item">
-            <button id="afos-battery-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-battery-popup" aria-label="Battery status: 85% simulated" title="Battery: 85% (Simulated)">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="2" y="7" width="18" height="10" rx="2"/>
-                    <line x1="22" y1="10" x2="22" y2="14"/>
-                    <rect x="4" y="9" width="12" height="6" rx="1" fill="currentColor" stroke="none"/>
+    <!-- START MENU -->
+
+    <div id="start-menu" role="dialog" aria-label="Start Menu" aria-hidden="true">
+
+        <div class="start-rail" role="tablist" aria-label="Application categories">
+            <button type="button" class="rail-icon active" data-category="all" title="All Applications"
+                aria-label="All Applications" aria-selected="true" role="tab">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
                 </svg>
-                <span>85%</span>
             </button>
-            <div id="afos-battery-popup" class="afos-bar-popup afos-status-popup hidden" role="dialog" aria-label="Battery details" aria-hidden="true">
-                <div class="afos-popup-title">Battery</div>
-                <div class="afos-popup-value">85%</div>
-                <div class="afos-popup-sub">Simulated power state</div>
-            </div>
-        </div>
-
-        <div class="afos-status-item">
-            <button id="afos-wifi-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-wifi-popup" aria-label="Wi-Fi status: Connected, Signal Excellent" title="Wi-Fi: Connected (Excellent)">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M2 8.5a16 16 0 0 1 20 0"/>
-                    <path d="M5.5 12a11 11 0 0 1 13 0"/>
-                    <path d="M9 15.5a6 6 0 0 1 6 0"/>
-                    <circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/>
+            <button type="button" class="rail-icon" data-category="applications" title="Applications"
+                aria-label="Applications" aria-selected="false" role="tab">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="2" />
+                    <line x1="4" y1="9" x2="20" y2="9" />
                 </svg>
             </button>
-            <div id="afos-wifi-popup" class="afos-bar-popup afos-status-popup hidden" role="dialog" aria-label="Wi-Fi details" aria-hidden="true">
-                <div class="afos-popup-title">Wi-Fi</div>
-                <div class="afos-popup-value">Connected</div>
-                <div class="afos-popup-sub">Signal: Excellent (Simulated)</div>
-            </div>
-        </div>
-
-        <div class="afos-status-item">
-            <button id="afos-bluetooth-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-bluetooth-popup" aria-label="Bluetooth status: ON" title="Bluetooth: ON (Simulated)">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/>
+            <button type="button" class="rail-icon" data-category="projects" title="Projects" aria-label="Projects"
+                aria-selected="false" role="tab">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="8" width="18" height="11" rx="2" />
+                    <path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    <line x1="3" y1="13" x2="21" y2="13" />
                 </svg>
-                <span>ON</span>
             </button>
-            <div id="afos-bluetooth-popup" class="afos-bar-popup afos-status-popup hidden" role="dialog" aria-label="Bluetooth details" aria-hidden="true">
-                <div class="afos-popup-title">Bluetooth</div>
-                <div class="afos-popup-value">Bluetooth: ON</div>
-                <div class="afos-popup-sub">Simulated radio state</div>
-            </div>
-        </div>
-
-        <div class="afos-status-item">
-            <button id="afos-volume-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-volume-popup" aria-label="Volume control: 65%" title="Volume: 65%">
-                <svg id="afos-volume-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                    <path id="afos-vol-wave-1" d="M15.5 8.5a5 5 0 0 1 0 7"/>
-                    <path id="afos-vol-wave-2" d="M18.5 5.5a9 9 0 0 1 0 13"/>
+            <button type="button" class="rail-icon" data-category="system" title="System" aria-label="System"
+                aria-selected="false" role="tab">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="5" width="16" height="10" rx="1.5" />
+                    <path d="M2 19h20" />
                 </svg>
-                <span id="afos-volume-bar-pct">65%</span>
             </button>
-            <div id="afos-volume-popup" class="afos-bar-popup afos-volume-popup hidden" role="dialog" aria-label="Volume control" aria-hidden="true">
-                <div class="afos-volume-header">
-                    <span class="afos-popup-title">Volume</span>
-                    <span id="afos-volume-value" class="afos-volume-value">65%</span>
-                </div>
-                <div class="afos-volume-controls">
-                    <button id="afos-volume-mute-btn" class="afos-volume-mute-btn" type="button" aria-label="Toggle mute" title="Mute / Unmute">Mute</button>
-                    <input id="afos-volume-slider" class="afos-volume-slider" type="range" min="0" max="100" value="65" aria-label="Simulated system volume">
-                </div>
-                <div class="afos-popup-sub">Session audio level (simulated)</div>
-            </div>
+            <button type="button" class="rail-icon" data-category="social" title="Social" aria-label="Social"
+                aria-selected="false" role="tab">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.2" />
+                    <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" />
+                </svg>
+            </button>
         </div>
 
-    </div>
+        <div class="start-content">
 
-</header>
-
-<div class="window hidden window-app" id="help-window">
-    <div class="window-header">
-        <div class="window-controls">
-            <button class="close-btn close" aria-label="Close window"></button>
-            <button class="min-btn minimize" aria-label="Minimize window"></button>
-            <button class="max-btn maximize" aria-label="Maximize window"></button>
-        </div>
-        <span>AF-OS Help</span>
-    </div>
-    <div class="window-body help-body">
-        <div class="help-section">
-            <h3>Opening &amp; Searching</h3>
-            <ul>
-                <li>Click <strong>AF-OS</strong> on the top-left bar to open the Start Menu (Pinned, Recent, Categories).</li>
-                <li>Hover or click <strong>Search</strong> in the system bar to find apps, projects, settings, or actions.</li>
-            </ul>
-        </div>
-        <div class="help-section">
-            <h3>Window Controls</h3>
-            <ul>
-                <li><strong>Move:</strong> Drag any window title bar.</li>
-                <li><strong>Snap:</strong> Drag to the left, right, top edge, or corners to snap.</li>
-                <li><strong>Maximize / Restore:</strong> Double-click a title bar or use the maximize control.</li>
-                <li><strong>Resize:</strong> Drag any window edge or corner.</li>
-            </ul>
-        </div>
-        <div class="help-section">
-            <h3>Shortcuts &amp; System Bar</h3>
-            <ul>
-                <li><strong>Alt + Q</strong> or <strong>Ctrl + Alt + Tab:</strong> Quick Switch between open &amp; minimized windows.</li>
-                <li><strong>Esc:</strong> Close popups/menus or minimize the active window.</li>
-                <li><strong>Clock:</strong> Hover or click for the calendar; click status icons for simulated controls.</li>
-            </ul>
-        </div>
-    </div>
-</div>
-
-
-<!-- START MENU -->
-
-<div id="start-menu" role="dialog" aria-label="Start Menu" aria-hidden="true">
-
-    <div class="start-rail" role="tablist" aria-label="Application categories">
-        <button type="button" class="rail-icon active" data-category="all" title="All Applications" aria-label="All Applications" aria-selected="true" role="tab">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-        </button>
-        <button type="button" class="rail-icon" data-category="applications" title="Applications" aria-label="Applications" aria-selected="false" role="tab">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="4" y1="9" x2="20" y2="9"/></svg>
-        </button>
-        <button type="button" class="rail-icon" data-category="projects" title="Projects" aria-label="Projects" aria-selected="false" role="tab">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="11" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="3" y1="13" x2="21" y2="13"/></svg>
-        </button>
-        <button type="button" class="rail-icon" data-category="system" title="System" aria-label="System" aria-selected="false" role="tab">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="10" rx="1.5"/><path d="M2 19h20"/></svg>
-        </button>
-        <button type="button" class="rail-icon" data-category="social" title="Social" aria-label="Social" aria-selected="false" role="tab">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>
-        </button>
-    </div>
-
-    <div class="start-content">
-
-        <div class="start-top">
-            <span class="start-title" id="start-category-title">All Applications</span>
-            <input type="text" placeholder="Search apps & projects" id="start-search-input" aria-label="Search applications and projects" autocomplete="off">
-        </div>
-
-        <div class="start-scroll-area">
-
-            <div class="start-section" id="start-pinned-section">
-                <div class="start-section-header">
-                    <span class="start-section-label">Pinned</span>
-                </div>
-                <div class="start-pinned-grid" id="start-pinned-grid"></div>
+            <div class="start-top">
+                <span class="start-title" id="start-category-title">All Applications</span>
+                <input type="text" placeholder="Search apps & projects" id="start-search-input"
+                    aria-label="Search applications and projects" autocomplete="off">
             </div>
 
-            <div class="start-section hidden" id="start-recent-section">
-                <div class="start-section-header">
-                    <span class="start-section-label">Recent</span>
+            <div class="start-scroll-area">
+
+                <div class="start-section" id="start-pinned-section">
+                    <div class="start-section-header">
+                        <span class="start-section-label">Pinned</span>
+                    </div>
+                    <div class="start-pinned-grid" id="start-pinned-grid"></div>
                 </div>
-                <div class="start-recent-list" id="start-recent-list"></div>
+
+                <div class="start-section hidden" id="start-recent-section">
+                    <div class="start-section-header">
+                        <span class="start-section-label">Recent</span>
+                    </div>
+                    <div class="start-recent-list" id="start-recent-list"></div>
+                </div>
+
+                <div class="start-section" id="start-apps-section">
+                    <div class="start-section-header">
+                        <span class="start-section-label" id="start-list-label">All</span>
+                    </div>
+                    <div class="start-grid" id="start-grid"></div>
+                </div>
+
+                <div id="start-search-empty" class="hidden"
+                    style="text-align:center; opacity:0.65; padding: 14px; font-size: 13px;">
+                    No matching applications found
+                </div>
+
             </div>
 
-            <div class="start-section" id="start-apps-section">
-                <div class="start-section-header">
-                    <span class="start-section-label" id="start-list-label">All</span>
-                </div>
-                <div class="start-grid" id="start-grid"></div>
-            </div>
-
-            <div id="start-search-empty" class="hidden" style="text-align:center; opacity:0.65; padding: 14px; font-size: 13px;">
-                No matching applications found
+            <div class="start-bottom">
+                <button id="start-settings-btn" type="button" aria-label="Open Settings"><svg viewBox="0 0 24 24"
+                        width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                        style="vertical-align:-2px;margin-right:4px;">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.7 7.7 0 0 0-1.7-1L15 3.6h-4l-.4 2.4a7.7 7.7 0 0 0-1.7 1l-2.3-.9-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.75 1.7 1l.4 2.4h4l.4-2.4c.6-.25 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z" />
+                    </svg>Settings</button>
+                <button id="start-power-btn" type="button" aria-haspopup="menu" aria-expanded="false"
+                    aria-controls="power-menu" aria-label="Power options"><svg viewBox="0 0 24 24" width="13"
+                        height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;">
+                        <path d="M12 2v8" />
+                        <path d="M18.4 6.6a9 9 0 1 1-12.8 0" />
+                    </svg>Power</button>
             </div>
 
         </div>
 
-        <div class="start-bottom">
-            <button id="start-settings-btn" type="button" aria-label="Open Settings"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.7 7.7 0 0 0-1.7-1L15 3.6h-4l-.4 2.4a7.7 7.7 0 0 0-1.7 1l-2.3-.9-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.75 1.7 1l.4 2.4h4l.4-2.4c.6-.25 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z"/></svg>Settings</button>
-            <button id="start-power-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="power-menu" aria-label="Power options"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;"><path d="M12 2v8"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>Power</button>
-        </div>
-
+    </div>
+    <div id="desktop-menu" class="context-menu" role="menu" aria-label="Desktop options" aria-hidden="true">
+        <button type="button" id="ctx-refresh-desktop" role="menuitem">Refresh Desktop</button>
+        <button type="button" id="ctx-arrange-icons" role="menuitem">Arrange Desktop Icons</button>
+        <button type="button" id="ctx-select-icons" role="menuitem">Select All Icons</button>
+        <div class="context-menu-divider" role="separator"></div>
+        <button type="button" id="desktop-settings-btn" role="menuitem">Personalize Wallpaper</button>
+        <button type="button" id="ctx-terminal-btn" role="menuitem">Open Terminal</button>
+        <button type="button" id="ctx-sysinfo-btn" role="menuitem">System Information</button>
+        <button type="button" id="ctx-about-btn" role="menuitem">About AF-OS</button>
+        <div class="context-menu-divider" role="separator"></div>
+        <button type="button" id="ctx-lock-btn" role="menuitem">Lock AF-OS</button>
     </div>
 
-</div>
-<div id="desktop-menu" class="context-menu">
+    <div id="power-menu" class="power-menu" role="menu" aria-label="Power options" aria-hidden="true">
+        <div class="power-menu-header" role="presentation">Power</div>
+        <button type="button" class="power-menu-item" data-power-action="lock" role="menuitem" aria-label="Lock">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            <span>Lock</span>
+        </button>
+        <button type="button" class="power-menu-item" data-power-action="sleep" role="menuitem" aria-label="Sleep">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span>Sleep</span>
+        </button>
+        <button type="button" class="power-menu-item" data-power-action="signout" role="menuitem" aria-label="Sign Out">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Sign out</span>
+        </button>
+        <button type="button" class="power-menu-item" data-power-action="restart" role="menuitem" aria-label="Restart">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span>Restart</span>
+        </button>
+        <button type="button" class="power-menu-item" data-power-action="shutdown" role="menuitem"
+            aria-label="Shut Down">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2v8" />
+                <path d="M18.4 6.6a9 9 0 1 1-12.8 0" />
+            </svg>
+            <span>Shut Down</span>
+        </button>
+    </div>
 
-<button onclick="location.reload()">Refresh</button>
-
-<button onclick="alert('Create Folder coming soon')">
-New Folder
-</button>
-
-<button id="desktop-settings-btn">
-Settings
-</button>
-
-<button onclick="openAbout()">
-About Samurai OS
-</button>
-
-</div>
-
-<div id="power-menu" class="power-menu" role="menu" aria-label="Power options" aria-hidden="true">
-    <button type="button" class="power-menu-item" data-power-action="shutdown" role="menuitem">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2v8"/>
-            <path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>
-        </svg>
-        <span>Shut Down</span>
-    </button>
-    <button type="button" class="power-menu-item" data-power-action="restart" role="menuitem">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-            <polyline points="21 3 21 9 15 9"/>
-        </svg>
-        <span>Restart</span>
-    </button>
-</div>
-
-<div id="power-screen" class="power-screen hidden" aria-hidden="true">
-    <div class="power-screen-content">
-        <img src="assets/images/logo.png" alt="AF-OS Logo" class="power-screen-logo">
-        <div class="power-screen-brand">AF-OS</div>
-        <div class="power-screen-status" role="status" aria-live="polite">Shutting down...</div>
-        <div class="power-screen-loader" aria-hidden="true">
-            <div class="power-screen-progress"></div>
+    <div id="power-screen" class="power-screen hidden" aria-hidden="true">
+        <div class="power-screen-content">
+            <img src="assets/images/logo.png" alt="AF-OS Logo" class="power-screen-logo">
+            <div class="power-screen-brand">AF-OS</div>
+            <div id="power-screen-status" class="power-screen-status" role="status" aria-live="polite">Shutting down...</div>
         </div>
     </div>
-</div>
 
-<div id="snap-preview" class="snap-preview hidden" aria-hidden="true"></div>
-
-<div id="toast-container"></div>
-
-<div id="window-switcher" class="hidden" role="dialog" aria-modal="true" aria-label="AF-OS Quick Switch" aria-hidden="true">
-    <div class="switcher-panel">
-        <div class="switcher-header">
-            <span class="switcher-title">AF-OS Quick Switch</span>
-            <span class="switcher-hint">Alt + Q &nbsp;Quick Switch</span>
-        </div>
-        <div id="window-switcher-cards" role="listbox" aria-label="Open applications"></div>
-        <div class="switcher-footer">
-            <span id="window-switcher-selected" class="switcher-selected-name"></span>
-            <span class="switcher-controls-hint">Enter Open · Esc Cancel</span>
+    <div id="afos-sleep-screen" class="afos-sleep-screen hidden" role="dialog" aria-modal="true"
+        aria-label="AF-OS Sleep Mode" aria-hidden="true" tabindex="-1">
+        <div class="afos-sleep-content">
+            <img src="assets/images/logo.png" alt="" class="power-screen-logo">
+            <div id="afos-sleep-time" class="afos-sleep-time">00:00</div>
+            <div class="afos-sleep-hint">Sleep mode &mdash; Click or press any key to wake AF-OS</div>
         </div>
     </div>
-</div>
 
-<script src="js/config.js"></script>
-<script src="js/homescreen.js"></script>
-<script src="js/system-bar.js"></script>
+    <div id="snap-preview" class="snap-preview hidden" aria-hidden="true"></div>
+
+    <nav id="afos-app-dock" class="afos-app-dock" aria-label="Application dock" aria-hidden="false">
+        <div id="afos-app-dock-items" class="afos-app-dock__items" role="list"></div>
+        <div id="afos-dock-tooltip" class="afos-dock-tooltip hidden" role="tooltip" aria-hidden="true"></div>
+    </nav>
+
+    <div id="toast-container"></div>
+
+    <div id="window-switcher" class="hidden" role="dialog" aria-modal="true" aria-label="AF-OS Quick Switch"
+        aria-hidden="true" tabindex="-1">
+        <div class="switcher-panel">
+            <div class="switcher-header">
+                <span class="switcher-title">AF-OS Quick Switch</span>
+                <span class="switcher-hint">Ctrl + Alt + Tab &nbsp;Quick Switch</span>
+            </div>
+            <div id="window-switcher-cards" role="listbox" aria-label="Open applications"></div>
+            <div class="switcher-footer">
+                <span id="window-switcher-selected" class="switcher-selected-name"></span>
+                <span class="switcher-controls-hint">Tab Cycle · Release Ctrl+Alt / Enter Open · Esc Cancel</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="afos-lock-overlay" class="afos-lock-overlay hidden" role="dialog" aria-modal="true"
+        aria-label="AF-OS Lockscreen" aria-hidden="true">
+        <iframe id="afos-lockscreen-frame" class="afos-lockscreen-frame" src="about:blank"
+            title="AF-OS Lockscreen"></iframe>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/github-fs.js"></script>
+    <script src="js/readme-viewer.js"></script>
+    <script src="js/image-viewer.js"></script>
+    <script src="js/homescreen.js"></script>
+    <script src="js/files-explorer.js"></script>
+    <script src="js/portfolio-apps.js"></script>
+    <script src="js/system-bar.js"></script>
 
 </body>
+
 </html>

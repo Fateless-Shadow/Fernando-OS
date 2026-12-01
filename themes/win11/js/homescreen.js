@@ -3,41 +3,139 @@
 // =============================
 
 // =============================
-// TOAST NOTIFICATIONS (replaces alert())
+// UNIFIED NOTIFICATION & ERROR SYSTEM
 // =============================
 
-function showToast(message, duration = 3000) {
+function escapeHtml(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
-  const container = document.getElementById("toast-container");
-  if (!container) {
-    // Fallback, should not normally happen
-    console.log(message);
-    return;
+const afosNotificationStore = [];
+let afosNotifSeq = 0;
+
+function formatNotificationTime(date) {
+  const h = String(date.getHours()).padStart(2, "0");
+  const m = String(date.getMinutes()).padStart(2, "0");
+  return `${h}:${m}`;
+}
+
+function emitNotificationsChanged() {
+  if (typeof document !== "undefined" && typeof CustomEvent === "function") {
+    document.dispatchEvent(new CustomEvent("afos:notifications-change", {
+      detail: { items: afosNotificationStore.map(n => ({ ...n })) }
+    }));
+  }
+}
+
+function notifyUser(messageOrOpts, duration = 3000) {
+  const opts = typeof messageOrOpts === "string"
+    ? { message: messageOrOpts, duration }
+    : (messageOrOpts || {});
+
+  const title = opts.title ? String(opts.title) : "";
+  const message = opts.message !== undefined ? String(opts.message) : "";
+  const type = opts.type === "error" ? "error" : "info";
+  const lifeMs = typeof opts.duration === "number" ? opts.duration : duration;
+  const shouldLog = Boolean(opts.log || type === "error" || title);
+
+  if (shouldLog) {
+    afosNotificationStore.unshift({
+      id: ++afosNotifSeq,
+      title: title || (type === "error" ? "AF-OS Error" : "AF-OS Notice"),
+      message,
+      type,
+      unread: true,
+      timestamp: formatNotificationTime(new Date())
+    });
+    if (afosNotificationStore.length > 25) afosNotificationStore.length = 25;
+    emitNotificationsChanged();
   }
 
+  const container = document.getElementById("toast-container");
+  if (!container) return null;
+
   const toast = document.createElement("div");
-  toast.className = "toast";
-  toast.textContent = message;
+  toast.className = "toast" + (type === "error" ? " is-error" : "");
+  toast.setAttribute("role", "status");
 
-  container.appendChild(toast);
+  const body = document.createElement("div");
+  body.className = "toast-body";
+  if (title) {
+    const titleEl = document.createElement("div");
+    titleEl.className = "toast-title";
+    titleEl.textContent = title;
+    body.appendChild(titleEl);
+  }
+  const msgEl = document.createElement("div");
+  msgEl.className = "toast-message";
+  msgEl.textContent = message;
+  body.appendChild(msgEl);
+  toast.appendChild(body);
 
-  // Force a frame so the transition actually plays
-  requestAnimationFrame(() => {
-    toast.classList.add("toast-show");
-  });
+  const dismissBtn = document.createElement("button");
+  dismissBtn.type = "button";
+  dismissBtn.className = "toast-close";
+  dismissBtn.setAttribute("aria-label", "Dismiss notification");
+  dismissBtn.textContent = "×";
+  toast.appendChild(dismissBtn);
 
-  setTimeout(() => {
-
+  const closeToast = () => {
     toast.classList.remove("toast-show");
     toast.classList.add("toast-hide");
+    setTimeout(() => toast.remove(), 220);
+  };
+  dismissBtn.addEventListener("click", closeToast);
 
-    setTimeout(() => {
-      toast.remove();
-    }, 300);
+  container.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add("toast-show"));
 
-  }, duration);
-
+  const timer = setTimeout(closeToast, lifeMs);
+  dismissBtn.addEventListener("click", () => clearTimeout(timer), { once: true });
+  return toast;
 }
+
+function showToast(message, duration = 3000) {
+  return notifyUser(message, duration);
+}
+
+window.afosNotifications = Object.freeze({
+  notify: notifyUser,
+  toast: showToast,
+  error: (title, message) => notifyUser({ title, message, type: "error", duration: 4200, log: true }),
+  getAll: () => afosNotificationStore.map(n => ({ ...n })),
+  getUnreadCount: () => afosNotificationStore.filter(n => n.unread).length,
+  markAllRead: () => {
+    let changed = false;
+    afosNotificationStore.forEach(n => {
+      if (n.unread) { n.unread = false; changed = true; }
+    });
+    if (changed) emitNotificationsChanged();
+  },
+  dismiss: (id) => {
+    const idx = afosNotificationStore.findIndex(n => n.id === id);
+    if (idx !== -1) {
+      afosNotificationStore.splice(idx, 1);
+      emitNotificationsChanged();
+    }
+  },
+  clearAll: () => {
+    afosNotificationStore.length = 0;
+    emitNotificationsChanged();
+  }
+});
+
+window.afosErrorSystem = Object.freeze({
+  report: (source, message, recoverableHint = "") => {
+    const fullMsg = recoverableHint ? `${message} (${recoverableHint})` : message;
+    window.afosNotifications.error(source || "AF-OS Error", fullMsg);
+    return { ok: false, source, message: fullMsg };
+  }
+});
 
 let zIndex = 60;
 let activeWindowId = null;
@@ -85,6 +183,36 @@ const windowNormalBounds = {};
 const windowSnap = {};
 const userRestoredInSession = {};
 const appLifecycleState = {};
+let powerTransitionActive = false;
+let powerRedirectTimer = null;
+let desktopLocked = false;
+let sleepActive = false;
+let lockedPreFocusWinId = null;
+let activeWindowInteractionCancel = null;
+let showDesktopActive = false;
+let showDesktopSavedIds = [];
+let restoringFromShowDesktop = false;
+
+function isPowerTransitionActive() {
+  return powerTransitionActive;
+}
+
+function isDesktopLocked() {
+  return desktopLocked;
+}
+
+function isSleepActive() {
+  return sleepActive;
+}
+
+function isShellBlocked() {
+  return powerTransitionActive || desktopLocked || sleepActive;
+}
+
+function invalidateShowDesktopSnapshot() {
+  showDesktopActive = false;
+  showDesktopSavedIds = [];
+}
 
 function getRegistryList() {
   return typeof appRegistry !== "undefined" && Array.isArray(appRegistry) ? appRegistry : [];
@@ -367,12 +495,23 @@ function focusPortfolioProjectCard(projectTitle) {
 }
 
 function launchApp(idOrWindowId) {
+  if (isShellBlocked()) return null;
   const entry = getAppEntry(idOrWindowId);
   if (entry && entry.launchable === false) return null;
 
   const windowId = entry ? entry.windowId : idOrWindowId;
   const win = windowId ? document.getElementById(windowId) : null;
   if (!win) return null;
+
+  invalidateShowDesktopSnapshot();
+  if (typeof switcherActive !== "undefined" && switcherActive && typeof closeSwitcher === "function") {
+    closeSwitcher(false);
+  }
+  const explorerCtxMenu = document.getElementById("explorer-context-menu");
+  if (explorerCtxMenu) explorerCtxMenu.classList.add("hidden");
+
+  const desktopCtxMenu = document.getElementById("desktop-menu");
+  if (desktopCtxMenu) desktopCtxMenu.style.display = "none";
 
   const alreadyOpen = isWindowOpen(win);
 
@@ -419,6 +558,8 @@ function launchApp(idOrWindowId) {
     buildWallpaperPicker();
   }
 
+  mountManagedIframes(win);
+
   if (entry && entry.projectTitle) {
     focusPortfolioProjectCard(entry.projectTitle);
   }
@@ -426,6 +567,8 @@ function launchApp(idOrWindowId) {
   if (entry) {
     recordRecentApp(entry.id);
   }
+
+  document.dispatchEvent(new CustomEvent("afos:window-opened", { detail: { windowId: win.id, appId: entry ? entry.id : win.id } }));
 
   closeStartMenu();
   return win;
@@ -435,7 +578,7 @@ let selectedSearchIndex = -1;
 let currentFilteredApps = [];
 
 function openStartMenu() {
-  if (!startMenu) return;
+  if (!startMenu || isShellBlocked()) return;
   if (window.afosSystemBar && typeof window.afosSystemBar.closeAllPopups === "function") {
     window.afosSystemBar.closeAllPopups(true);
   }
@@ -650,10 +793,17 @@ function getFilteredRegistryApps(query = currentSearchQuery, category = activeSt
   }
 
   const scored = [];
+  const projectList = typeof afosProjects !== "undefined" && Array.isArray(afosProjects) ? afosProjects : [];
   list.forEach(app => {
     const label = (app.name || app.title || "").toLowerCase();
     const catLabel = formatStartCategoryLabel(app).toLowerCase();
-    const haystack = [label, app.category || "", catLabel, app.type || "", ...(app.keywords || [])]
+    const linkedProj = app.projectTitle
+      ? projectList.find(p => p.name === app.projectTitle || p.appId === app.id)
+      : (app.id === "projects" ? projectList[0] : null);
+    const projMeta = linkedProj
+      ? `${linkedProj.description || ""} ${(linkedProj.tech || []).join(" ")} ${linkedProj.sourceFileId || ""}`
+      : "";
+    const haystack = [label, app.category || "", catLabel, app.type || "", ...(app.keywords || []), projMeta]
       .join(" ")
       .toLowerCase();
     if (!haystack.includes(q)) return;
@@ -821,12 +971,159 @@ startRailTabs.forEach(tab => {
   });
 });
 
-// Desktop icon launch -> unified launchApp
-document.querySelectorAll(".icon-column .icon").forEach(icon => {
+// Desktop icon click, drag-reposition, persistence & arrangement
+const DESKTOP_ICONS_STORAGE_KEY = "mrFernandoOS.desktopIcons";
+const desktopIconEls = Array.from(document.querySelectorAll(".icon-column .icon"));
+
+function loadSavedDesktopIconPositions() {
+  try {
+    const raw = localStorage.getItem(DESKTOP_ICONS_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveDesktopIconPositions(map) {
+  try {
+    localStorage.setItem(DESKTOP_ICONS_STORAGE_KEY, JSON.stringify(map));
+  } catch (_) { }
+}
+
+function clampDesktopIconPos(icon, left, top) {
+  const usable = getUsableDesktopRect();
+  const iconW = icon.offsetWidth || 84;
+  const iconH = icon.offsetHeight || 96;
+  const minLeft = 8;
+  const maxLeft = Math.max(minLeft, usable.width - iconW - 8);
+  const minTop = usable.top + 8;
+  const maxTop = Math.max(minTop, usable.top + usable.height - iconH - 78);
+  return {
+    left: Math.round(clamp(left, minLeft, maxLeft)),
+    top: Math.round(clamp(top, minTop, maxTop))
+  };
+}
+
+function applySavedDesktopIconPositions() {
+  const saved = loadSavedDesktopIconPositions();
+  desktopIconEls.forEach(icon => {
+    const id = icon.dataset.app || icon.dataset.window;
+    const pos = id ? saved[id] : null;
+    if (pos && typeof pos.left === "number" && typeof pos.top === "number") {
+      const clamped = clampDesktopIconPos(icon, pos.left, pos.top);
+      icon.classList.add("is-custom-pos");
+      icon.style.left = clamped.left + "px";
+      icon.style.top = clamped.top + "px";
+    } else {
+      icon.classList.remove("is-custom-pos");
+      icon.style.left = "";
+      icon.style.top = "";
+    }
+  });
+}
+
+function arrangeDesktopIcons() {
+  try { localStorage.removeItem(DESKTOP_ICONS_STORAGE_KEY); } catch (_) { }
+  desktopIconEls.forEach(icon => {
+    icon.classList.remove("is-custom-pos", "is-selected");
+    icon.style.left = "";
+    icon.style.top = "";
+  });
+  showToast({ title: "Desktop", message: "Desktop icons arranged", log: false });
+}
+
+function selectAllDesktopIcons() {
+  desktopIconEls.forEach(icon => icon.classList.add("is-selected"));
+}
+
+function clearDesktopIconSelection() {
+  desktopIconEls.forEach(icon => icon.classList.remove("is-selected"));
+}
+
+function refreshDesktop() {
+  const d = document.querySelector(".desktop");
+  if (d) {
+    d.classList.add("is-refreshing");
+    setTimeout(() => d.classList.remove("is-refreshing"), 180);
+  }
+  applySavedDesktopIconPositions();
+  updateClock();
+}
+
+applySavedDesktopIconPositions();
+window.addEventListener("resize", applySavedDesktopIconPositions);
+
+desktopIconEls.forEach(icon => {
   const appOrWindowId = icon.dataset.app || icon.dataset.window;
-  icon.addEventListener("click", () => {
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let startLeft = 0;
+  let startTop = 0;
+  let moved = false;
+  let suppressClick = false;
+
+  icon.addEventListener("pointerdown", (e) => {
+    if (isShellBlocked() || (e.pointerType === "mouse" && e.button !== 0)) return;
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    const rect = icon.getBoundingClientRect();
+    startLeft = rect.left;
+    startTop = rect.top;
+    moved = false;
+    try { icon.setPointerCapture(e.pointerId); } catch (_) { }
+  });
+
+  icon.addEventListener("pointermove", (e) => {
+    if (pointerId === null || e.pointerId !== pointerId) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!moved && Math.hypot(dx, dy) < 6) return;
+    moved = true;
+    suppressClick = true;
+    const clamped = clampDesktopIconPos(icon, startLeft + dx, startTop + dy);
+    icon.classList.add("is-custom-pos", "is-selected");
+    icon.style.left = clamped.left + "px";
+    icon.style.top = clamped.top + "px";
+  });
+
+  const endIconDrag = (e) => {
+    if (pointerId === null || (e && e.pointerId !== undefined && e.pointerId !== pointerId)) return;
+    const cap = pointerId;
+    pointerId = null;
+    if (icon.hasPointerCapture && icon.hasPointerCapture(cap)) {
+      try { icon.releasePointerCapture(cap); } catch (_) { }
+    }
+    if (moved) {
+      const saved = loadSavedDesktopIconPositions();
+      saved[appOrWindowId] = {
+        left: parseInt(icon.style.left || "0", 10),
+        top: parseInt(icon.style.top || "0", 10)
+      };
+      saveDesktopIconPositions(saved);
+    }
+  };
+
+  icon.addEventListener("pointerup", endIconDrag);
+  icon.addEventListener("pointercancel", endIconDrag);
+
+  icon.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
+    if (!e.ctrlKey) clearDesktopIconSelection();
+    icon.classList.add("is-selected");
     launchApp(appOrWindowId);
   });
+});
+
+document.querySelector(".desktop")?.addEventListener("click", (e) => {
+  if (!e.target.closest(".icon")) {
+    clearDesktopIconSelection();
+  }
 });
 
 if (startMenu) {
@@ -937,16 +1234,6 @@ if (startSearchInput) {
         e.preventDefault();
         launchApp(currentFilteredApps[selectedSearchIndex].id);
       }
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      e.stopPropagation();
-      if (startSearchInput.value.trim() !== "" || currentSearchQuery.trim() !== "") {
-        startSearchInput.value = "";
-        resetAppFilter();
-        startSearchInput.focus({ preventScroll: true });
-      } else {
-        closeStartMenu({ returnFocus: true });
-      }
     }
   });
 
@@ -1038,6 +1325,13 @@ function focusTopVisibleWindow() {
       const prevWin = document.getElementById(prevId);
       if (prevWin) syncAppDOMIndicators(normalizeAppId(prevId));
     }
+    const desktopEl = document.querySelector(".desktop");
+    if (desktopEl) {
+      if (!desktopEl.hasAttribute("tabindex")) desktopEl.setAttribute("tabindex", "-1");
+      if (document.activeElement && document.activeElement.closest(".window")) {
+        desktopEl.focus({ preventScroll: true });
+      }
+    }
   }
 }
 
@@ -1065,7 +1359,15 @@ function normalizeWindowZIndices() {
 
 function focusWindow(win, { recordRecent = true } = {}) {
 
-  if (!win || win.classList.contains("hidden") || windowState[win.id] === "closing") return;
+  if (
+    isShellBlocked() ||
+    !win ||
+    win.classList.contains("hidden") ||
+    windowState[win.id] === "closing" ||
+    windowState[win.id] === "minimized"
+  ) {
+    return;
+  }
 
   const previousFocusedId = activeWindowId;
   activeWindowId = win.id;
@@ -1148,6 +1450,9 @@ function minimizeWindow(win) {
 
 function restoreMinimizedWindow(win) {
   if (!win) return;
+  if (!restoringFromShowDesktop) {
+    invalidateShowDesktopSnapshot();
+  }
   win.classList.remove("minimizing", "hidden");
   win.style.transform = "";
   win.style.opacity = "";
@@ -1245,6 +1550,105 @@ function toggleMaximizeWindow(win) {
   }
 }
 
+function mountManagedIframes(win) {
+  if (!win) return;
+  win.querySelectorAll("iframe.afos-managed-iframe[data-src]").forEach(frame => {
+    const targetSrc = frame.dataset.src;
+    if (!targetSrc) return;
+    if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        showManagedFrameFallback(frame, "Offline: external preview unavailable.");
+        return;
+      }
+      showManagedFrameLoading(frame, true);
+      frame.src = targetSrc;
+    }
+  });
+}
+
+function unmountManagedIframes(win) {
+  if (!win) return;
+  win.querySelectorAll("iframe.afos-managed-iframe[data-src]").forEach(frame => {
+    if (frame._loadTimer) {
+      clearTimeout(frame._loadTimer);
+      frame._loadTimer = null;
+    }
+    showManagedFrameLoading(frame, false);
+    const errEl = frame.parentElement?.querySelector(".afos-frame-fallback");
+    if (errEl) errEl.remove();
+    frame.src = "about:blank";
+  });
+}
+
+function showManagedFrameLoading(frame, show) {
+  const host = frame?.parentElement;
+  if (!host) return;
+  let loader = host.querySelector(".afos-frame-loader");
+  if (show) {
+    if (!loader) {
+      loader = document.createElement("div");
+      loader.className = "afos-frame-loader";
+      loader.setAttribute("role", "status");
+      loader.textContent = "Loading live project...";
+      host.appendChild(loader);
+    }
+    if (frame._loadTimer) clearTimeout(frame._loadTimer);
+    frame._loadTimer = setTimeout(() => {
+      if (host.querySelector(".afos-frame-loader")) {
+        showManagedFrameLoading(frame, false);
+      }
+    }, 10000);
+  } else if (loader) {
+    loader.remove();
+  }
+}
+
+function showManagedFrameFallback(frame, reason) {
+  const host = frame?.parentElement;
+  if (!host) return;
+  showManagedFrameLoading(frame, false);
+  let fallback = host.querySelector(".afos-frame-fallback");
+  if (!fallback) {
+    fallback = document.createElement("div");
+    fallback.className = "afos-frame-fallback";
+    const msg = document.createElement("div");
+    msg.textContent = reason || "Unable to load embedded preview.";
+    const actions = document.createElement("div");
+    actions.className = "afos-frame-fallback-actions";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "afos-inline-btn is-primary";
+    retry.textContent = "Retry";
+    retry.addEventListener("click", () => {
+      fallback.remove();
+      showManagedFrameLoading(frame, true);
+      frame.src = frame.dataset.src || "about:blank";
+    });
+    const ext = document.createElement("a");
+    ext.className = "afos-inline-btn";
+    ext.href = frame.dataset.src || "#";
+    ext.target = "_blank";
+    ext.rel = "noopener noreferrer";
+    ext.textContent = "Open Externally";
+    actions.append(retry, ext);
+    fallback.append(msg, actions);
+    host.appendChild(fallback);
+  }
+}
+
+document.querySelectorAll("iframe.afos-managed-iframe[data-src]").forEach(frame => {
+  frame.addEventListener("load", () => {
+    if (frame._loadTimer) {
+      clearTimeout(frame._loadTimer);
+      frame._loadTimer = null;
+    }
+    showManagedFrameLoading(frame, false);
+  });
+  frame.addEventListener("error", () => {
+    showManagedFrameFallback(frame, "External preview could not be loaded.");
+  });
+});
+
 function closeWindow(win) {
   if (!win) return;
   const id = win.id;
@@ -1255,6 +1659,8 @@ function closeWindow(win) {
   win.classList.remove("minimizing", "maximized", "snapped", "window-active");
   win.style.transform = "";
   win.style.opacity = "";
+
+  unmountManagedIframes(win);
 
   if (wasMaxOrSnapped) {
     const saved = windowNormalBounds[id];
@@ -1317,6 +1723,163 @@ const afosAppManager = Object.freeze({
   }
 });
 window.afosAppManager = afosAppManager;
+
+// =============================
+// FIXED BOTTOM-CENTER APPLICATION DOCK (5 permanent AF-OS icons)
+// =============================
+
+const FIXED_DOCK_APP_IDS = Object.freeze(["click-to-grow", "about", "terminal", "files", "settings"]);
+const appDockEl = document.getElementById("afos-app-dock");
+const appDockItemsEl = document.getElementById("afos-app-dock-items");
+const appDockTooltipEl = document.getElementById("afos-dock-tooltip");
+let activeDockTooltipBtn = null;
+
+function showDockTooltip(btn) {
+  if (!appDockTooltipEl || !appDockEl || !btn || isShellBlocked()) return;
+  const appName = btn.dataset.appName || btn.getAttribute("aria-label") || "";
+  if (!appName) return;
+
+  activeDockTooltipBtn = btn;
+  appDockTooltipEl.textContent = appName;
+  appDockTooltipEl.classList.remove("hidden");
+  appDockTooltipEl.classList.add("is-visible");
+  appDockTooltipEl.setAttribute("aria-hidden", "false");
+
+  const dockRect = appDockEl.getBoundingClientRect ? appDockEl.getBoundingClientRect() : null;
+  const btnRect = btn.getBoundingClientRect ? btn.getBoundingClientRect() : null;
+  if (dockRect && btnRect && dockRect.width > 0) {
+    const centerLeft = (btnRect.left + btnRect.width / 2) - dockRect.left;
+    appDockTooltipEl.style.left = Math.round(centerLeft) + "px";
+  }
+}
+
+function hideDockTooltip(btn = null) {
+  if (!appDockTooltipEl) return;
+  if (btn && activeDockTooltipBtn && activeDockTooltipBtn !== btn) return;
+  activeDockTooltipBtn = null;
+  appDockTooltipEl.classList.remove("is-visible");
+  appDockTooltipEl.classList.add("hidden");
+  appDockTooltipEl.setAttribute("aria-hidden", "true");
+}
+
+function updateDockButtonVisuals(btn, appMeta, state) {
+  const appName = appMeta.name || appMeta.title || state.name;
+
+  btn.classList.toggle("is-closed", !state.open);
+  btn.classList.toggle("is-running", state.open);
+  btn.classList.toggle("is-active", state.open && state.focused);
+  btn.classList.toggle("is-minimized", state.open && state.minimized);
+  btn.classList.toggle("is-inactive", state.open && !state.focused && !state.minimized);
+  btn.dataset.appState = state.lifecycle;
+  btn.dataset.appName = appName;
+
+  if (state.open && state.focused) {
+    btn.setAttribute("aria-current", "true");
+  } else {
+    btn.removeAttribute("aria-current");
+  }
+
+  btn.removeAttribute("title");
+  btn.setAttribute("aria-label", appName);
+
+  if (activeDockTooltipBtn === btn) {
+    showDockTooltip(btn);
+  }
+}
+
+function createDockButton(appMeta, state) {
+  const appName = appMeta.name || appMeta.title || state.name;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "afos-dock-item";
+  btn.dataset.appId = state.id;
+  btn.dataset.window = state.windowId;
+  btn.dataset.appName = appName;
+  btn.setAttribute("role", "listitem");
+
+  if (appMeta.icon) {
+    const img = document.createElement("img");
+    img.src = appMeta.icon;
+    img.alt = "";
+    img.className = "afos-dock-item__icon";
+    btn.appendChild(img);
+  }
+
+  const pip = document.createElement("span");
+  pip.className = "afos-dock-item__pip";
+  pip.setAttribute("aria-hidden", "true");
+  btn.appendChild(pip);
+
+  btn.addEventListener("pointerenter", () => showDockTooltip(btn));
+  btn.addEventListener("pointerleave", () => hideDockTooltip(btn));
+  btn.addEventListener("focus", () => showDockTooltip(btn));
+  btn.addEventListener("blur", () => hideDockTooltip(btn));
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (isShellBlocked()) return;
+    closeStartMenu();
+    if (window.afosSystemBar && typeof window.afosSystemBar.closeAllPopups === "function") {
+      window.afosSystemBar.closeAllPopups(true);
+    }
+
+    const liveState = afosAppManager.getAppState(state.id);
+    if (!liveState.open) {
+      afosAppManager.launchApp(state.id);
+      return;
+    }
+
+    afosAppManager.focusApp(state.id);
+  });
+
+  updateDockButtonVisuals(btn, appMeta, state);
+  return btn;
+}
+
+function renderAppDock() {
+  if (!appDockEl || !appDockItemsEl) return;
+
+  const existingById = new Map();
+  Array.from(appDockItemsEl.querySelectorAll(".afos-dock-item")).forEach(btn => {
+    existingById.set(btn.dataset.appId, btn);
+  });
+
+  const desiredButtons = [];
+  FIXED_DOCK_APP_IDS.forEach(appId => {
+    const appMeta = afosAppManager.getApp(appId);
+    if (!appMeta) return;
+    const state = afosAppManager.getAppState(appId);
+
+    let btn = existingById.get(appId);
+    if (!btn) {
+      btn = createDockButton(appMeta, state);
+    } else {
+      updateDockButtonVisuals(btn, appMeta, state);
+    }
+    desiredButtons.push(btn);
+  });
+
+  const currentChildren = Array.from(appDockItemsEl.children);
+  const changed =
+    currentChildren.length !== desiredButtons.length ||
+    desiredButtons.some((btn, idx) => currentChildren[idx] !== btn);
+
+  if (changed) {
+    appDockItemsEl.innerHTML = "";
+    desiredButtons.forEach(btn => appDockItemsEl.appendChild(btn));
+  }
+
+  appDockEl.classList.remove("is-empty");
+  appDockEl.setAttribute("aria-hidden", "false");
+}
+
+document.addEventListener("afos:app-state-change", renderAppDock);
+renderAppDock();
+
+window.afosAppDock = Object.freeze({
+  FIXED_APP_IDS: FIXED_DOCK_APP_IDS,
+  render: renderAppDock
+});
 
 
 // =============================
@@ -1488,6 +2051,7 @@ function makeWindowDraggable(win) {
   let lastAppliedDx = NaN;
   let lastAppliedDy = NaN;
   let rafId = null;
+  let preDragSnapshot = null;
 
   function applyTransformRAF() {
 
@@ -1518,7 +2082,74 @@ function makeWindowDraggable(win) {
 
   }
 
+  function cancelDrag() {
+    if (!dragging && !pendingDrag) return false;
+    const snapShot = preDragSnapshot;
+    const capturedId = activePointerId;
+    activePointerId = null;
+    pendingDrag = false;
+    isMaximizedOrSnappedDrag = false;
+    dragging = false;
+    preDragSnapshot = null;
+    activeSnapZone = null;
+    if (activeWindowInteractionCancel === cancelDrag) {
+      activeWindowInteractionCancel = null;
+    }
+
+    if (capturedId !== null && header.hasPointerCapture && header.hasPointerCapture(capturedId)) {
+      try {
+        header.releasePointerCapture(capturedId);
+      } catch (_) { }
+    }
+
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    hideSnapPreview();
+    win.style.transform = "";
+    pendingDx = 0;
+    pendingDy = 0;
+    lastAppliedDx = NaN;
+    lastAppliedDy = NaN;
+    win.classList.remove("dragging");
+    document.body.classList.remove("window-dragging");
+
+    if (snapShot) {
+      win.style.left = snapShot.left;
+      win.style.top = snapShot.top;
+      win.style.width = snapShot.width;
+      win.style.height = snapShot.height;
+      win.classList.toggle("maximized", snapShot.maximized);
+      win.classList.toggle("snapped", snapShot.snapped);
+      if (snapShot.snapZone) {
+        windowSnap[win.id] = snapShot.snapZone;
+      } else {
+        delete windowSnap[win.id];
+      }
+      setWindowState(win, snapShot.maximized ? "maximized" : "normal");
+      if (!snapShot.restoredFlag) {
+        delete userRestoredInSession[win.id];
+      }
+      updateMaxButtonLabel(win);
+    }
+
+    return true;
+  }
+
   function beginDrag(e) {
+
+    preDragSnapshot = {
+      left: win.style.left,
+      top: win.style.top,
+      width: win.style.width,
+      height: win.style.height,
+      maximized: win.classList.contains("maximized"),
+      snapped: win.classList.contains("snapped"),
+      snapZone: windowSnap[win.id] || null,
+      restoredFlag: Boolean(userRestoredInSession[win.id])
+    };
 
     if (isMaximizedOrSnappedDrag) {
       const usable = getUsableDesktopRect();
@@ -1557,6 +2188,7 @@ function makeWindowDraggable(win) {
 
     win.classList.add("dragging");
     document.body.classList.add("window-dragging");
+    activeWindowInteractionCancel = cancelDrag;
 
   }
 
@@ -1569,6 +2201,10 @@ function makeWindowDraggable(win) {
     activePointerId = null;
     pendingDrag = false;
     isMaximizedOrSnappedDrag = false;
+    preDragSnapshot = null;
+    if (activeWindowInteractionCancel === cancelDrag) {
+      activeWindowInteractionCancel = null;
+    }
 
     if (header.hasPointerCapture && header.hasPointerCapture(capturedId)) {
       try {
@@ -1729,6 +2365,9 @@ function makeWindowResizable(win) {
 
       const capturedId = activePointerId;
       activePointerId = null;
+      if (activeWindowInteractionCancel === cancelResize) {
+        activeWindowInteractionCancel = null;
+      }
 
       if (handle.hasPointerCapture && handle.hasPointerCapture(capturedId)) {
         try {
@@ -1761,6 +2400,36 @@ function makeWindowResizable(win) {
       userRestoredInSession[win.id] = true;
     }
 
+    function cancelResize() {
+      if (!resizing) return false;
+      const capturedId = activePointerId;
+      activePointerId = null;
+      resizing = false;
+      pendingRect = null;
+      if (activeWindowInteractionCancel === cancelResize) {
+        activeWindowInteractionCancel = null;
+      }
+
+      if (capturedId !== null && handle.hasPointerCapture && handle.hasPointerCapture(capturedId)) {
+        try {
+          handle.releasePointerCapture(capturedId);
+        } catch (_) { }
+      }
+
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
+      win.style.left = startLeft + "px";
+      win.style.top = startTop + "px";
+      win.style.width = startWidth + "px";
+      win.style.height = startHeight + "px";
+      win.classList.remove("resizing");
+      document.body.classList.remove("window-dragging");
+      return true;
+    }
+
     handle.addEventListener("pointerdown", (e) => {
 
       if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -1789,6 +2458,7 @@ function makeWindowResizable(win) {
 
       win.classList.add("resizing");
       document.body.classList.add("window-dragging");
+      activeWindowInteractionCancel = cancelResize;
 
       try {
         handle.setPointerCapture(e.pointerId);
@@ -1856,6 +2526,9 @@ windows.forEach(makeWindowResizable);
 const cmdInput = document.getElementById("cmd-input");
 const cmdOutput = document.getElementById("cmd-output");
 
+const cmdHistory = [];
+let cmdHistoryIdx = -1;
+
 function print(text) {
   if (!cmdOutput) return;
 
@@ -1870,88 +2543,171 @@ function print(text) {
 
 function handleCommand(cmd) {
 
-  const c = cmd.toLowerCase().trim();
+  const raw = cmd.trim();
+  const c = raw.toLowerCase();
+  const parts = raw.split(/\s+/);
+  const verb = (parts[0] || "").toLowerCase();
+  const arg = parts.slice(1).join(" ").trim();
+  const prof = typeof afosProfile !== "undefined" ? afosProfile : null;
+  const projList = typeof afosProjects !== "undefined" ? afosProjects : [];
 
-  switch (c) {
-
-    case "help":
-
-      print("Available commands:");
-      print("  help                    - Show this help message");
-      print("  about creator           - About the developer");
-      print("  about this project      - About Samurai OS");
-      print("  date                    - Show current date");
-      print("  time                    - Show current time");
-      print("  open github             - Open GitHub in new tab");
-      print("  open portfolio          - Open portfolio in new tab");
-      print("  clear                   - Clear the terminal");
-
-      break;
-
-    case "about this project":
-
-      print("Samurai OS Terminal");
-      print("Built by Andrew");
-      print("A fun project to learn JavaScript and create a cool terminal experience!");
-      print("Inspired by classic OS and Windows terminals.");
-
-      break;
-
-    case "about creator":
-
-      print("Andrew is a passionate developer and designer.");
-      print("Loves creating fun projects and learning new technologies.");
-      print("Check out my portfolio for more cool stuff!");
-
-      break;
-
-    case "date":
-
-      print(new Date().toLocaleDateString());
-
-      break;
-
-    case "time":
-
-      print(new Date().toLocaleTimeString());
-
-      break;
-
-    case "open github":
-
-      window.open("https://github.com/andrew-fernando-15", "_blank");
-      print("Opening GitHub...");
-
-      break;
-
-    case "open portfolio":
-
-      launchApp("projects");
-      print("Opening portfolio...");
-
-      break;
-
-    case "clear":
-
-      cmdOutput.innerHTML = "";
-
-      break;
-
-    case "help me":
-
-      break;
-
-    default:
-
-      print("Command not found. Type 'help' for available commands.");
-
+  if (c === "help") {
+    print("AF-OS Portfolio Terminal Commands:");
+    print("  help             - Show available commands");
+    print("  about            - About developer & AF-OS");
+    print("  projects         - List portfolio projects");
+    print("  open <target>    - Open app/project (files, settings, calculator, notepad, sysinfo, viewer, github, projects)");
+    print("  github           - Show GitHub repositories info");
+    print("  contact          - Show contact links & email");
+    print("  system           - Show AF-OS runtime & window state");
+    print("  date / time      - Show current local date or time");
+    print("  clear            - Clear terminal output");
+    return;
   }
 
+  if (c === "clear") {
+    cmdOutput.innerHTML = "";
+    return;
+  }
+
+  if (c === "about" || c === "about creator") {
+    if (prof) {
+      print(`${prof.name} — ${prof.role}`);
+      print(`Location: ${prof.location}`);
+      print(prof.bio);
+      print(`Tech: ${prof.skills.join(", ")}`);
+    }
+    return;
+  }
+
+  if (c === "about this project") {
+    print("AF-OS (Mr.Fernando OS) — Web Desktop Environment");
+    print(prof ? `Stack: ${prof.stack}` : "Stack: HTML5, CSS3, Vanilla JavaScript");
+    return;
+  }
+
+  if (c === "projects") {
+    if (projList.length === 0) {
+      print("No portfolio projects registered.");
+      return;
+    }
+    projList.forEach((p, idx) => {
+      print(`${idx + 1}. ${p.name} [${p.categoryLabel}] — ${p.tech.join(", ")}`);
+    });
+    print("Tip: run 'open viewer' or 'open projects' to explore interactively.");
+    return;
+  }
+
+  if (c === "github") {
+    print(`GitHub: https://github.com/${prof ? prof.githubUser : "andrew-fernando-15"}`);
+    projList.forEach(p => print(`  - ${p.repoName}: ${p.repoUrl}`));
+    print("Tip: run 'open github' to open the GitHub app.");
+    return;
+  }
+
+  if (c === "contact") {
+    print(`Email:    ${prof ? prof.email : "andrewafdo@gmail.com"}`);
+    print(`GitHub:   https://github.com/${prof ? prof.githubUser : "andrew-fernando-15"}`);
+    print(`LinkedIn: https://www.${prof ? prof.linkedinHandle : "linkedin.com/in/andrew-fernando"}`);
+    return;
+  }
+
+  if (c === "system") {
+    const openCount = window.afosAppManager ? window.afosAppManager.getRunningApps().length : 0;
+    print(`OS: ${prof ? prof.version : "AF-OS 1.0"}`);
+    print(`Theme: ${document.body.dataset.appearanceMode || "dark"} (${document.body.dataset.theme || "dark"})`);
+    print(`Viewport: ${window.innerWidth}x${window.innerHeight}`);
+    print(`Open apps: ${openCount}`);
+    return;
+  }
+
+  if (c === "date") {
+    print(new Date().toLocaleDateString());
+    return;
+  }
+
+  if (c === "time") {
+    print(new Date().toLocaleTimeString());
+    return;
+  }
+
+  if (c === "open portfolio") {
+    launchApp("projects");
+    print("Opening Projects...");
+    return;
+  }
+
+  if (verb === "open" && arg) {
+    const q = arg.toLowerCase();
+    const aliasMap = {
+      calc: "calculator",
+      files: "files",
+      explorer: "files",
+      drive: "files",
+      settings: "settings",
+      notepad: "notepad",
+      notes: "notepad",
+      sysinfo: "sysinfo",
+      system: "sysinfo",
+      info: "sysinfo",
+      viewer: "viewer",
+      browser: "viewer",
+      readme: "readme-viewer",
+      about: "about",
+      github: "github",
+      linkedin: "linkedin",
+      instagram: "instagram",
+      projects: "projects",
+      portfolio: "projects",
+      games: "games",
+      help: "help"
+    };
+    const mapped = aliasMap[q] || q;
+    const win = launchApp(mapped);
+    if (win) {
+      print(`Launched: ${mapped}`);
+      return;
+    }
+    const matchedProj = projList.find(p => p.id === q || p.name.toLowerCase().includes(q));
+    if (matchedProj && window.afosPortfolioApps) {
+      window.afosPortfolioApps.openProjectInViewer(matchedProj.id);
+      print(`Opening project preview: ${matchedProj.name}`);
+      return;
+    }
+    print(`Unknown target '${arg}'. Try 'projects' or 'help'.`);
+    return;
+  }
+
+  print(`Unknown command '${raw}'. Type 'help' for available commands.`);
 }
 
 if (cmdInput) {
 
   cmdInput.addEventListener("keydown", function (e) {
+
+    if (e.key === "ArrowUp") {
+      if (cmdHistory.length > 0) {
+        e.preventDefault();
+        if (cmdHistoryIdx === -1) cmdHistoryIdx = cmdHistory.length - 1;
+        else if (cmdHistoryIdx > 0) cmdHistoryIdx--;
+        this.value = cmdHistory[cmdHistoryIdx] || "";
+      }
+      return;
+    }
+
+    if (e.key === "ArrowDown") {
+      if (cmdHistory.length > 0 && cmdHistoryIdx !== -1) {
+        e.preventDefault();
+        cmdHistoryIdx++;
+        if (cmdHistoryIdx >= cmdHistory.length) {
+          cmdHistoryIdx = -1;
+          this.value = "";
+        } else {
+          this.value = cmdHistory[cmdHistoryIdx] || "";
+        }
+      }
+      return;
+    }
 
     if (e.key === "Enter") {
 
@@ -1959,12 +2715,20 @@ if (cmdInput) {
 
       if (command === "") return;
 
+      cmdHistory.push(command);
+      if (cmdHistory.length > 50) cmdHistory.shift();
+      cmdHistoryIdx = -1;
+
       const space = document.createElement("div");
       space.innerHTML = "&nbsp;";
       cmdOutput.appendChild(space);
 
       const cmdLine = document.createElement("div");
-      cmdLine.innerHTML = "<span style='color:#0f0'>C:\\></span> " + command;
+      const promptSpan = document.createElement("span");
+      promptSpan.style.color = "#0f0";
+      promptSpan.textContent = "C:\\> ";
+      const cmdText = document.createTextNode(command);
+      cmdLine.append(promptSpan, cmdText);
       cmdOutput.appendChild(cmdLine);
 
       handleCommand(command);
@@ -1979,8 +2743,8 @@ if (cmdInput) {
 
 if (cmdOutput) {
 
-  print("Samurai OS Terminal");
-  print("Type 'help'");
+  print("AF-OS Portfolio Terminal");
+  print("Type 'help' for commands.");
 
 }
 
@@ -2072,22 +2836,72 @@ document.getElementById("wallpaper-apply-btn")?.addEventListener("click", () => 
 const desktop = document.querySelector(".desktop");
 const menu = document.getElementById("desktop-menu");
 
+function hideDesktopContextMenu() {
+  if (!menu) return;
+  menu.style.display = "none";
+  menu.setAttribute("aria-hidden", "true");
+}
+
 if (desktop && menu) {
 
   desktop.addEventListener("contextmenu", (e) => {
+    if (isShellBlocked() || e.target.closest(".window, #start-menu, #afos-system-bar, #afos-app-dock")) {
+      return;
+    }
 
     e.preventDefault();
+    if (window.afosSystemBar && typeof window.afosSystemBar.closeAllPopups === "function") {
+      window.afosSystemBar.closeAllPopups(true);
+    }
+    if (startMenu) closeStartMenu();
 
     menu.style.display = "block";
-    menu.style.left = e.pageX + "px";
-    menu.style.top = e.pageY + "px";
+    menu.setAttribute("aria-hidden", "false");
 
+    const usable = getUsableDesktopRect();
+    const menuW = menu.offsetWidth || 200;
+    const menuH = menu.offsetHeight || 220;
+    const left = clamp(e.clientX, 8, Math.max(8, usable.width - menuW - 8));
+    const top = clamp(e.clientY, usable.top + 6, Math.max(usable.top + 6, usable.top + usable.height - menuH - 8));
+    menu.style.left = Math.round(left) + "px";
+    menu.style.top = Math.round(top) + "px";
+  });
+
+  menu.addEventListener("click", (e) => {
+    e.stopPropagation();
   });
 
   document.addEventListener("click", () => {
+    hideDesktopContextMenu();
+  });
 
-    menu.style.display = "none";
-
+  document.getElementById("ctx-refresh-desktop")?.addEventListener("click", () => {
+    hideDesktopContextMenu();
+    refreshDesktop();
+  });
+  document.getElementById("ctx-arrange-icons")?.addEventListener("click", () => {
+    hideDesktopContextMenu();
+    arrangeDesktopIcons();
+  });
+  document.getElementById("ctx-select-icons")?.addEventListener("click", () => {
+    hideDesktopContextMenu();
+    selectAllDesktopIcons();
+  });
+  document.getElementById("ctx-terminal-btn")?.addEventListener("click", () => {
+    hideDesktopContextMenu();
+    launchApp("terminal");
+  });
+  document.getElementById("ctx-sysinfo-btn")?.addEventListener("click", () => {
+    hideDesktopContextMenu();
+    launchApp("sysinfo");
+  });
+  document.getElementById("ctx-about-btn")?.addEventListener("click", () => {
+    hideDesktopContextMenu();
+    launchApp("about");
+  });
+  document.getElementById("ctx-lock-btn")?.addEventListener("click", () => {
+    hideDesktopContextMenu();
+    lockDesktop();
   });
 
 }
@@ -2114,242 +2928,8 @@ function applyWindowType(win, type) {
   }
 }
 
-// =============================
-// FILE EXPLORER
-// =============================
-
-// fileSystemData now lives in js/config.js
-let currentFolder = null;
-let currentLocation = "ThisPC";
-let navigationHistory = [];
-
-function updateBackButton() {
-  const backBtn = document.getElementById("explorer-back");
-  if (backBtn) {
-    backBtn.disabled = navigationHistory.length === 0;
-    backBtn.style.opacity = navigationHistory.length === 0 ? "0.5" : "1";
-    backBtn.style.cursor = navigationHistory.length === 0 ? "not-allowed" : "pointer";
-  }
-}
-
-function updateExplorerPath() {
-  const breadcrumb = document.getElementById("explorer-breadcrumb");
-  if (breadcrumb) {
-    if (currentFolder) {
-      breadcrumb.textContent = `This PC > ${currentLocation} > ${currentFolder}`;
-    } else {
-      breadcrumb.textContent = `This PC > ${currentLocation}`;
-    }
-  }
-}
-
-function openFolder(folderName) {
-  const container = document.getElementById("file-system");
-
-  if (!container) return;
-
-  if (!fileSystemData[folderName]) return;
-
-  // Save current state to history before navigating
-  navigationHistory.push({
-    location: currentLocation,
-    folder: currentFolder
-  });
-  updateBackButton();
-
-  const folder = fileSystemData[folderName];
-
-  container.innerHTML = "";
-  currentFolder = folderName;
-  updateExplorerPath();
-
-  folder.items.forEach(item => {
-    const div = document.createElement("div");
-    const isFolder = !item.includes(".") || item === "Playlist" || item === "Project Folder";
-
-    div.className = isFolder ? "explorer-folder" : "explorer-file";
-    div.innerHTML = `
-      <div class="explorer-icon">${isFolder ? '<div class="folder-icon"></div>' : '<div class="file-icon"></div>'}</div>
-      <div class="explorer-name">${item}</div>
-    `;
-    div.style.cursor = "pointer";
-    div.addEventListener("click", () => {
-      if (isFolder) {
-        openFolder(item);
-      } else {
-        showToast(`Opening: ${item}`);
-      }
-    });
-    container.appendChild(div);
-  });
-}
-
-function navigateToLocation(location) {
-  const container = document.getElementById("file-system");
-  const sidebar = document.querySelectorAll(".sidebar-item");
-
-  if (!container) return;
-
-  // Only save to history if we're actually changing location/folder
-  if (currentLocation !== location || currentFolder !== null) {
-    navigationHistory.push({
-      location: currentLocation,
-      folder: currentFolder
-    });
-  }
-  updateBackButton();
-
-  // Update active sidebar item
-  sidebar.forEach(item => {
-    item.classList.remove("active");
-    if (item.dataset.nav === location) {
-      item.classList.add("active");
-    }
-  });
-
-  currentLocation = location;
-  currentFolder = null;
-
-  container.innerHTML = "";
-  updateExplorerPath();
-
-  if (!fileSystemData[location]) return;
-
-  const locationData = fileSystemData[location];
-
-  locationData.items.forEach(itemName => {
-    const div = document.createElement("div");
-    div.className = "explorer-folder";
-    div.innerHTML = `
-      <div class="explorer-icon"><div class="folder-icon"></div></div>
-      <div class="explorer-name">${itemName}</div>
-    `;
-    div.style.cursor = "pointer";
-    div.addEventListener("click", () => {
-      openFolder(itemName);
-    });
-    container.appendChild(div);
-  });
-}
-
-function goBack() {
-  if (navigationHistory.length === 0) return;
-
-  const previous = navigationHistory.pop();
-  updateBackButton();
-
-  // Restore previous state without adding to history again
-  currentLocation = previous.location;
-  currentFolder = previous.folder;
-
-  const container = document.getElementById("file-system");
-  const sidebar = document.querySelectorAll(".sidebar-item");
-
-  if (!container) return;
-
-  // Update active sidebar item
-  sidebar.forEach(item => {
-    item.classList.remove("active");
-    if (item.dataset.nav === currentLocation) {
-      item.classList.add("active");
-    }
-  });
-
-  container.innerHTML = "";
-  updateExplorerPath();
-
-  // If we were in a folder, show its contents
-  if (currentFolder) {
-    const folder = fileSystemData[currentFolder];
-    if (folder) {
-      folder.items.forEach(item => {
-        const div = document.createElement("div");
-        const isFolder = !item.includes(".") || item === "Playlist" || item === "Project Folder";
-
-        div.className = isFolder ? "explorer-folder" : "explorer-file";
-        div.innerHTML = `
-          <div class="explorer-icon">${isFolder ? '<div class="folder-icon"></div>' : '<div class="file-icon"></div>'}</div>
-          <div class="explorer-name">${item}</div>
-        `;
-        div.style.cursor = "pointer";
-        div.addEventListener("click", () => {
-          if (isFolder) {
-            openFolder(item);
-          } else {
-            showToast(`Opening: ${item}`);
-          }
-        });
-        container.appendChild(div);
-      });
-    }
-  } else {
-    // Show the location's folders
-    const locationData = fileSystemData[currentLocation];
-    if (locationData) {
-      locationData.items.forEach(itemName => {
-        const div = document.createElement("div");
-        div.className = "explorer-folder";
-        div.innerHTML = `
-          <div class="explorer-icon"><div class="folder-icon"></div></div>
-          <div class="explorer-name">${itemName}</div>
-        `;
-        div.style.cursor = "pointer";
-        div.addEventListener("click", () => {
-          openFolder(itemName);
-        });
-        container.appendChild(div);
-      });
-    }
-  }
-}
-
-// Back button handler
-const backBtn = document.getElementById("explorer-back");
-if (backBtn) {
-  backBtn.addEventListener("click", goBack);
-}
-
-// Sidebar navigation
-const sidebarItems = document.querySelectorAll(".sidebar-item");
-sidebarItems.forEach(item => {
-  item.addEventListener("click", () => {
-    const location = item.dataset.nav;
-    navigateToLocation(location);
-  });
-});
-
-// Toolbar buttons (placeholder functionality)
-const newBtn = document.getElementById("explorer-new");
-const sortBtn = document.getElementById("explorer-sort");
-const viewBtn = document.getElementById("explorer-view");
-
-if (newBtn) {
-  newBtn.addEventListener("click", () => {
-    showToast("New Folder/File functionality coming soon");
-  });
-}
-
-if (sortBtn) {
-  sortBtn.addEventListener("click", () => {
-    showToast("Sort options coming soon");
-  });
-}
-
-if (viewBtn) {
-  viewBtn.addEventListener("click", () => {
-    showToast("View options coming soon");
-  });
-}
-
-// Initialize file explorer with This PC
-const explorerWindow = document.getElementById("explorer-window");
-if (explorerWindow) {
-  const fileSystemContainer = document.getElementById("file-system");
-  if (fileSystemContainer && fileSystemContainer.children.length === 0) {
-    navigateToLocation("ThisPC");
-    updateBackButton();
-  }
-}
+// Legacy File Explorer & Portfolio card logic moved cleanly into js/portfolio-apps.js
+// to unify Project Drive, Source Viewer, Project Launcher, and Search.
 
 
 // =============================
@@ -2429,7 +3009,7 @@ if (instagramMessageBtn) {
 
 if (instagramOpenBtn) {
   instagramOpenBtn.addEventListener("click", () => {
-    window.open("https://instagram.com/andrew__263739", "_blank");
+    window.open("https://instagram.com/andrew__263739", "_blank", "noopener,noreferrer");
   });
 }
 
@@ -2456,56 +3036,11 @@ if (githubMessageBtn) {
 
 if (githubOpenBtn) {
   githubOpenBtn.addEventListener("click", () => {
-    window.open("https://github.com/andrew-fernando-15", "_blank");
+    window.open("https://github.com/andrew-fernando-15", "_blank", "noopener,noreferrer");
   });
 }
 
-
-// =============================
-// PORTFOLIO PROJECT CARDS
-// =============================
-
-const projectCards = document.querySelectorAll(".project-card");
-
-// Category tab filtering
-const tabButtons = document.querySelectorAll(".tab-btn");
-
-tabButtons.forEach(btn => {
-  btn.addEventListener("click", () => {
-    tabButtons.forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-
-    const filter = btn.dataset.filter;
-
-    projectCards.forEach(card => {
-      const category = card.dataset.category;
-      if (filter === "all" || category === filter) {
-        card.classList.remove("hidden");
-      } else {
-        card.classList.add("hidden");
-      }
-    });
-  });
-});
-
-projectCards.forEach(card => {
-  const expandedView = card.querySelector(".project-expanded");
-  const briefView = card.querySelector(".project-brief");
-
-  card.addEventListener("click", () => {
-    const isExpanded = expandedView.style.display !== "none";
-
-    if (isExpanded) {
-      // Collapse
-      expandedView.style.display = "none";
-      briefView.style.display = "flex";
-    } else {
-      // Expand
-      briefView.style.display = "none";
-      expandedView.style.display = "flex";
-    }
-  });
-});
+// Portfolio project cards & filtering handled by js/portfolio-apps.js
 
 // =============================
 // FLIP CARD ANIMATION
@@ -2533,12 +3068,14 @@ function openGameWindow(windowId) {
 }
 
 // =============================
-// KEYBOARD SHORTCUTS & AF-OS QUICK SWITCHER
+// CENTRALIZED AF-OS SHORTCUT MANAGER & QUICK SWITCHER
 // =============================
 
 const switcherOverlay = document.getElementById("window-switcher");
 const switcherCards = document.getElementById("window-switcher-cards");
 const switcherSelectedLabel = document.getElementById("window-switcher-selected");
+const lockOverlay = document.getElementById("afos-lock-overlay");
+const lockscreenFrame = document.getElementById("afos-lockscreen-frame");
 
 let switcherActive = false;
 let switcherOrder = [];
@@ -2569,25 +3106,45 @@ function isWindowOpen(win) {
   return !win.classList.contains("hidden");
 }
 
+function isWindowVisibleOpen(win) {
+  if (!win) return false;
+  const st = windowState[win.id];
+  return !win.classList.contains("hidden") && st !== "minimized" && st !== "closing";
+}
+
 function getOpenWindowsInOrder() {
   return Array.from(windows)
     .filter(isWindowOpen)
     .sort((a, b) => {
-      const aHidden = a.classList.contains("hidden") ? 1 : 0;
-      const bHidden = b.classList.contains("hidden") ? 1 : 0;
+      const aHidden = (a.classList.contains("hidden") || windowState[a.id] === "minimized") ? 1 : 0;
+      const bHidden = (b.classList.contains("hidden") || windowState[b.id] === "minimized") ? 1 : 0;
       if (aHidden !== bHidden) return aHidden - bHidden;
       return parseInt(b.style.zIndex || "0", 10) - parseInt(a.style.zIndex || "0", 10);
     });
 }
 
 function activateWindow(win) {
-  if (!win) return;
+  if (!win || isShellBlocked()) return;
 
   if (win.classList.contains("hidden") || windowState[win.id] === "minimized") {
     restoreMinimizedWindow(win);
   } else {
     focusWindow(win);
   }
+}
+
+function dismissTransientShellMenus({ returnFocus = false } = {}) {
+  const explorerCtxMenu = document.getElementById("explorer-context-menu");
+  if (explorerCtxMenu) explorerCtxMenu.classList.add("hidden");
+
+  const desktopCtxMenu = document.getElementById("desktop-menu");
+  if (desktopCtxMenu) desktopCtxMenu.style.display = "none";
+  if (typeof closePowerMenu === "function") closePowerMenu();
+  if (startMenu) closeStartMenu({ returnFocus });
+  if (window.afosSystemBar && typeof window.afosSystemBar.closeAllPopups === "function") {
+    window.afosSystemBar.closeAllPopups(true);
+  }
+  hideDockTooltip();
 }
 
 function updateSwitcherSelectionUI() {
@@ -2606,7 +3163,7 @@ function updateSwitcherSelectionUI() {
   if (switcherSelectedLabel && switcherOrder[switcherIndex]) {
     const selectedWin = switcherOrder[switcherIndex];
     const title = getWindowTitle(selectedWin);
-    const isMinimized = selectedWin.classList.contains("hidden");
+    const isMinimized = selectedWin.classList.contains("hidden") || windowState[selectedWin.id] === "minimized";
     switcherSelectedLabel.textContent = isMinimized ? `${title} (Minimized)` : title;
   }
 }
@@ -2634,7 +3191,7 @@ function renderSwitcher() {
     card.appendChild(icon);
     card.appendChild(label);
 
-    if (win.classList.contains("hidden")) {
+    if (win.classList.contains("hidden") || windowState[win.id] === "minimized") {
       const badge = document.createElement("span");
       badge.className = "switcher-card-badge";
       badge.textContent = "Minimized";
@@ -2653,25 +3210,29 @@ function renderSwitcher() {
   updateSwitcherSelectionUI();
 }
 
-function openSwitcher() {
-  if (!switcherOverlay || !switcherCards) return false;
+function openSwitcher(initialDirection = 1) {
+  if (!switcherOverlay || !switcherCards || isShellBlocked()) return false;
 
   switcherOrder = getOpenWindowsInOrder();
   if (switcherOrder.length === 0) return false;
 
-  if (typeof closePowerMenu === "function") closePowerMenu();
-  if (startMenu) closeStartMenu();
+  dismissTransientShellMenus();
 
   const activeWin = getFocusedWindow();
   const activeIdx = activeWin ? switcherOrder.indexOf(activeWin) : -1;
 
   switcherActive = true;
-  switcherIndex = activeIdx >= 0 ? activeIdx : 0;
+  if (switcherOrder.length > 1 && activeIdx >= 0) {
+    switcherIndex = (activeIdx + initialDirection + switcherOrder.length) % switcherOrder.length;
+  } else {
+    switcherIndex = activeIdx >= 0 ? activeIdx : 0;
+  }
 
   renderSwitcher();
 
   switcherOverlay.classList.remove("hidden");
   switcherOverlay.setAttribute("aria-hidden", "false");
+  switcherOverlay.focus({ preventScroll: true });
   return true;
 }
 
@@ -2684,15 +3245,13 @@ function stepSwitcher(direction = 1) {
 }
 
 function triggerApplicationSwitcher(direction = 1) {
-  if (typeof isPowerTransitionActive === "function" && isPowerTransitionActive()) {
-    return;
-  }
+  if (isShellBlocked()) return false;
 
   if (!switcherActive) {
-    openSwitcher();
-  } else {
-    stepSwitcher(direction);
+    return openSwitcher(direction);
   }
+  stepSwitcher(direction);
+  return true;
 }
 
 function closeSwitcher(commit) {
@@ -2712,18 +3271,198 @@ function closeSwitcher(commit) {
     switcherSelectedLabel.textContent = "";
   }
 
-  if (targetWin) {
+  if (targetWin && !isShellBlocked()) {
     activateWindow(targetWin);
   }
+}
+
+function closeActiveWindow() {
+  if (isShellBlocked()) return false;
+  const activeWin = getFocusedWindow();
+  if (!activeWin) return false;
+  closeWindow(activeWin);
+  return true;
+}
+
+function toggleShowDesktop() {
+  if (isShellBlocked()) return false;
+  if (switcherActive) closeSwitcher(false);
+  dismissTransientShellMenus();
+
+  const visibleWins = Array.from(windows)
+    .filter(isWindowVisibleOpen)
+    .sort((a, b) => parseInt(a.style.zIndex || "0", 10) - parseInt(b.style.zIndex || "0", 10));
+
+  if (showDesktopActive && showDesktopSavedIds.length > 0 && visibleWins.length === 0) {
+    const idsToRestore = showDesktopSavedIds.slice();
+    invalidateShowDesktopSnapshot();
+    restoringFromShowDesktop = true;
+    try {
+      idsToRestore.forEach((winId) => {
+        const win = document.getElementById(winId);
+        if (win && isWindowOpen(win) && (windowState[win.id] === "minimized" || win.classList.contains("hidden"))) {
+          restoreMinimizedWindow(win);
+        }
+      });
+    } finally {
+      restoringFromShowDesktop = false;
+    }
+    return true;
+  }
+
+  if (visibleWins.length === 0) {
+    invalidateShowDesktopSnapshot();
+    return false;
+  }
+
+  showDesktopSavedIds = visibleWins.map(w => w.id);
+  showDesktopActive = true;
+  visibleWins.forEach((win) => {
+    minimizeWindow(win);
+  });
+  return true;
+}
+
+function setDesktopInert(inertValue) {
+  Array.from(document.body.children).forEach((child) => {
+    if (child === lockOverlay) return;
+    if ("inert" in child) {
+      child.inert = inertValue;
+    }
+  });
+}
+
+function lockDesktop() {
+  if (desktopLocked || isPowerTransitionActive() || !lockOverlay || !lockscreenFrame) return false;
+
+  if (typeof activeWindowInteractionCancel === "function") {
+    activeWindowInteractionCancel();
+  }
+  if (switcherActive) closeSwitcher(false);
+  dismissTransientShellMenus();
+
+  const currentFocused = getFocusedWindow();
+  lockedPreFocusWinId = currentFocused ? currentFocused.id : null;
+
+  desktopLocked = true;
+  document.body.classList.add("is-locked");
+  setDesktopInert(true);
+
+  lockOverlay.classList.remove("hidden");
+  lockOverlay.setAttribute("aria-hidden", "false");
+  lockscreenFrame.src = "lockscreen.html";
+  requestAnimationFrame(() => {
+    if (desktopLocked) lockOverlay.classList.add("visible");
+  });
+  try {
+    lockscreenFrame.focus();
+  } catch (_) { }
+  return true;
+}
+
+function unlockDesktop() {
+  if (!desktopLocked) return false;
+
+  desktopLocked = false;
+  document.body.classList.remove("is-locked");
+  setDesktopInert(false);
+
+  if (lockOverlay) {
+    lockOverlay.classList.remove("visible");
+    lockOverlay.classList.add("hidden");
+    lockOverlay.setAttribute("aria-hidden", "true");
+  }
+  if (lockscreenFrame) {
+    lockscreenFrame.src = "about:blank";
+  }
+
+  const restoreTarget = lockedPreFocusWinId ? document.getElementById(lockedPreFocusWinId) : null;
+  lockedPreFocusWinId = null;
+
+  if (restoreTarget && isWindowVisibleOpen(restoreTarget)) {
+    focusWindow(restoreTarget, { recordRecent: false });
+  } else {
+    focusTopVisibleWindow();
+  }
+  return true;
+}
+
+function dismissActiveOverlay() {
+  if (switcherActive) {
+    closeSwitcher(false);
+    return true;
+  }
+
+  if (typeof powerMenu !== "undefined" && powerMenu && powerMenu.classList.contains("open")) {
+    closePowerMenu({ returnFocus: true });
+    return true;
+  }
+
+  if (startMenu && startMenu.classList.contains("open")) {
+    if (startSearchInput && (startSearchInput.value.trim() !== "" || currentSearchQuery.trim() !== "")) {
+      startSearchInput.value = "";
+      resetAppFilter();
+      startSearchInput.focus({ preventScroll: true });
+    } else {
+      closeStartMenu({ returnFocus: true });
+    }
+    return true;
+  }
+
+  if (window.afosSystemBar && typeof window.afosSystemBar.hasOpenPopup === "function" && window.afosSystemBar.hasOpenPopup()) {
+    window.afosSystemBar.closeAllPopups(true);
+    return true;
+  }
+
+  const explorerCtxMenu = document.getElementById("explorer-context-menu");
+  if (explorerCtxMenu && !explorerCtxMenu.classList.contains("hidden")) {
+    explorerCtxMenu.classList.add("hidden");
+    return true;
+  }
+
+  const desktopCtxMenu = document.getElementById("desktop-menu");
+  if (desktopCtxMenu && desktopCtxMenu.style.display === "block") {
+    desktopCtxMenu.style.display = "none";
+    return true;
+  }
+
+  if (typeof activeWindowInteractionCancel === "function" && activeWindowInteractionCancel()) {
+    return true;
+  }
+
+  if (snapPreviewEl && !snapPreviewEl.classList.contains("hidden")) {
+    hideSnapPreview();
+    return true;
+  }
+
+  return false;
 }
 
 function isEditableTarget(el) {
   if (!el) return false;
   const tag = el.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (tag === "INPUT") {
+    const type = (el.type || "text").toLowerCase();
+    const nonTextTypes = new Set(["checkbox", "radio", "button", "submit", "reset", "range", "color", "file"]);
+    return !nonTextTypes.has(type);
+  }
   if (el.isContentEditable) return true;
   return Boolean(el.closest && el.closest("[contenteditable='true'], [contenteditable='']"));
 }
+
+function hasMetaModifier(e) {
+  return Boolean(
+    e.metaKey ||
+    (typeof e.getModifierState === "function" && (e.getModifierState("Meta") || e.getModifierState("OS")))
+  );
+}
+
+window.addEventListener("message", (e) => {
+  if (!e.data || e.data.type !== "afos:lockscreen-unlocked") return;
+  if (lockscreenFrame && lockscreenFrame.contentWindow && e.source !== lockscreenFrame.contentWindow) return;
+  unlockDesktop();
+});
 
 if (switcherOverlay) {
   switcherOverlay.addEventListener("click", (e) => {
@@ -2739,12 +3478,6 @@ window.addEventListener("blur", () => {
   }
 });
 
-document.addEventListener("keyup", (e) => {
-  if (e.key === "Alt" && switcherActive) {
-    closeSwitcher(true);
-  }
-});
-
 // Returns the currently-focused (highest z-index, visible) window, if any.
 function getFocusedWindow() {
 
@@ -2753,7 +3486,13 @@ function getFocusedWindow() {
 
   windows.forEach(win => {
 
-    if (win.classList.contains("hidden")) return;
+    if (
+      win.classList.contains("hidden") ||
+      windowState[win.id] === "minimized" ||
+      windowState[win.id] === "closing"
+    ) {
+      return;
+    }
 
     const z = parseInt(win.style.zIndex || "0", 10);
 
@@ -2768,72 +3507,168 @@ function getFocusedWindow() {
 
 }
 
-document.addEventListener("keydown", (e) => {
+const AFOS_SHORTCUTS = Object.freeze([
+  Object.freeze({ id: "quick-switch", combo: "Ctrl+Alt+Tab", action: "Quick Switch" }),
+  Object.freeze({ id: "close-window", combo: "Ctrl+Shift+W", action: "Close active window" }),
+  Object.freeze({ id: "open-files", combo: "Ctrl+Alt+E", action: "Open Files" }),
+  Object.freeze({ id: "show-desktop", combo: "Ctrl+Alt+D", action: "Show Desktop" }),
+  Object.freeze({ id: "open-settings", combo: "Ctrl+Alt+I", action: "Open Settings" }),
+  Object.freeze({ id: "lock-os", combo: "Ctrl+Alt+L", action: "Lock AF-OS" }),
+  Object.freeze({ id: "dismiss", combo: "Esc", action: "Close active menu/dialog/overlay" })
+]);
 
-  if (typeof isPowerTransitionActive === "function" && isPowerTransitionActive()) {
-    return;
+function normalizeShortcutKeyName(e) {
+  if (!e) return "";
+  const key = e.key || "";
+  const code = e.code || "";
+
+  if (
+    key === "Control" || key === "Alt" || key === "Shift" ||
+    key === "Meta" || key === "OS" || key === "AltGraph"
+  ) {
+    return "";
   }
 
-  if (e.key === "Escape") {
-    if (typeof powerMenu !== "undefined" && powerMenu && powerMenu.classList.contains("open")) {
-      closePowerMenu();
-      startPowerBtn?.focus();
-      return;
-    }
+  if (key === "Escape" || key === "Esc" || code === "Escape") return "Escape";
+  if (key === "Tab" || code === "Tab") return "Tab";
+  if (key === "Enter" || code === "Enter") return "Enter";
 
-    if (window.afosSystemBar && typeof window.afosSystemBar.hasOpenPopup === "function" && window.afosSystemBar.hasOpenPopup()) {
-      window.afosSystemBar.closeAllPopups(true);
-      return;
-    }
-
-    if (switcherActive) {
-      e.preventDefault();
-      closeSwitcher(false);
-      return;
-    }
-
-    if (startMenu.classList.contains("open")) {
-      if (startSearchInput && (startSearchInput.value.trim() !== "" || currentSearchQuery.trim() !== "")) {
-        startSearchInput.value = "";
-        resetAppFilter();
-        startSearchInput.focus({ preventScroll: true });
-      } else {
-        closeStartMenu({ returnFocus: true });
-      }
-      return;
-    }
-
-    const focused = getFocusedWindow();
-    if (focused) {
-      minimizeWindow(focused);
-    }
-
-    return;
+  if (/^Key([A-Z])$/.test(code)) {
+    return code.slice(3);
   }
 
-  if (switcherActive && e.key === "Enter") {
+  if (key.length === 1) {
+    return key.toUpperCase();
+  }
+  return key;
+}
+
+function getNormalizedShortcutCombo(e) {
+  const keyName = normalizeShortcutKeyName(e);
+  if (!keyName) return "";
+
+  const parts = [];
+  if (e.ctrlKey) parts.push("Ctrl");
+  if (e.altKey) parts.push("Alt");
+  if (e.shiftKey) parts.push("Shift");
+  if (hasMetaModifier(e)) parts.push("Meta");
+  parts.push(keyName);
+  return parts.join("+");
+}
+
+const AFOS_SHORTCUT_DISPATCH = Object.freeze({
+  "Ctrl+Alt+Tab": Object.freeze({
+    id: "quick-switch",
+    allowInInput: false,
+    run: () => triggerApplicationSwitcher(1)
+  }),
+  "Ctrl+Alt+Shift+Tab": Object.freeze({
+    id: "quick-switch-back",
+    allowInInput: false,
+    run: () => triggerApplicationSwitcher(-1)
+  }),
+  "Ctrl+Shift+W": Object.freeze({
+    id: "close-window",
+    allowInInput: false,
+    run: () => {
+      if (switcherActive) closeSwitcher(false);
+      return closeActiveWindow();
+    }
+  }),
+  "Ctrl+Alt+E": Object.freeze({
+    id: "open-files",
+    allowInInput: false,
+    run: () => {
+      dismissTransientShellMenus();
+      return Boolean(launchApp("files"));
+    }
+  }),
+  "Ctrl+Alt+D": Object.freeze({
+    id: "show-desktop",
+    allowInInput: false,
+    run: () => toggleShowDesktop()
+  }),
+  "Ctrl+Alt+I": Object.freeze({
+    id: "open-settings",
+    allowInInput: false,
+    run: () => {
+      dismissTransientShellMenus();
+      return Boolean(launchApp("settings"));
+    }
+  }),
+  "Ctrl+Alt+L": Object.freeze({
+    id: "lock-os",
+    allowInInput: false,
+    run: () => lockDesktop()
+  }),
+  "Escape": Object.freeze({
+    id: "dismiss",
+    allowInInput: true,
+    run: () => dismissActiveOverlay()
+  })
+});
+
+function handleShortcutKeyDown(e) {
+  if (isShellBlocked()) return;
+
+  const metaPressed = hasMetaModifier(e);
+  const keyName = normalizeShortcutKeyName(e);
+
+  // While Quick Switch is open, Tab / Shift+Tab / ArrowLeft / ArrowRight cycles and Enter commits cleanly
+  if (switcherActive && !metaPressed && (keyName === "Tab" || keyName === "Enter" || keyName === "ArrowRight" || keyName === "ArrowLeft")) {
     e.preventDefault();
+    e.stopPropagation();
+    if (keyName === "Enter") {
+      closeSwitcher(true);
+    } else if (!e.repeat) {
+      const dir = (keyName === "ArrowLeft" || e.shiftKey) ? -1 : 1;
+      triggerApplicationSwitcher(dir);
+    }
+    return;
+  }
+
+  const combo = getNormalizedShortcutCombo(e);
+  const shortcut = AFOS_SHORTCUT_DISPATCH[combo];
+  if (!shortcut) return;
+
+  if (!shortcut.allowInInput && (isEditableTarget(e.target) || isEditableTarget(document.activeElement))) {
+    return;
+  }
+
+  if (e.repeat) {
+    e.preventDefault();
+    return;
+  }
+
+  const handled = shortcut.run(e);
+  if (handled) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}
+
+function handleShortcutKeyUp(e) {
+  if (!switcherActive) return;
+  const isCtrlOrAlt =
+    e.key === "Control" || e.key === "Alt" || e.key === "AltGraph" ||
+    e.code === "ControlLeft" || e.code === "ControlRight" ||
+    e.code === "AltLeft" || e.code === "AltRight";
+  if (isCtrlOrAlt && (!e.ctrlKey || !e.altKey)) {
     closeSwitcher(true);
-    return;
   }
+}
 
-  if (isEditableTarget(document.activeElement) || isEditableTarget(e.target)) {
-    return;
-  }
+document.addEventListener("keydown", handleShortcutKeyDown, true);
+document.addEventListener("keyup", handleShortcutKeyUp, true);
 
-  const keyLower = e.key.toLowerCase();
-  const isAltQ = e.altKey && !e.ctrlKey && !e.metaKey && keyLower === "q";
-  const isCtrlAltTab = e.ctrlKey && e.altKey && !e.metaKey && e.key === "Tab";
-  const isAltTab = e.altKey && !e.ctrlKey && !e.metaKey && e.key === "Tab";
-
-  if (isAltQ || isCtrlAltTab || isAltTab) {
-    e.preventDefault();
-    if (e.repeat) return;
-
-    const direction = e.shiftKey ? -1 : 1;
-    triggerApplicationSwitcher(direction);
-  }
-
+window.afosShortcutManager = Object.freeze({
+  SHORTCUTS: AFOS_SHORTCUTS,
+  normalizeCombo: getNormalizedShortcutCombo,
+  isLocked: isDesktopLocked,
+  lock: lockDesktop,
+  showDesktop: toggleShowDesktop,
+  dismiss: dismissActiveOverlay,
+  closeActiveWindow
 });
 
 document.getElementById("launch-tetris")?.addEventListener("click", () => openGameWindow("tetris"));
@@ -2852,22 +3687,7 @@ function openSettingsWindow() {
 document.getElementById("start-settings-btn")?.addEventListener("click", openSettingsWindow);
 document.getElementById("desktop-settings-btn")?.addEventListener("click", openSettingsWindow);
 
-// Sidebar category switching (only "Appearance" has real content in this
-// demo; other categories just show a friendly toast).
-document.querySelectorAll(".settings-nav-item").forEach(item => {
-
-  item.addEventListener("click", () => {
-
-    document.querySelectorAll(".settings-nav-item").forEach(i => i.classList.remove("active"));
-    item.classList.add("active");
-
-    if (item.dataset.pane !== "appearance") {
-      showToast(`${item.textContent.trim()} settings coming soon`);
-    }
-
-  });
-
-});
+// Settings pane switching & search handled cleanly by js/portfolio-apps.js
 
 // Appearance (Auto / Light / Dark) selection — propagates to global AF-OS chrome
 const APPEARANCE_STORAGE_KEY = "mrFernandoOS.appearance";
@@ -2948,23 +3768,65 @@ function hexToRgbString(hex) {
 
 }
 
+const ACCENT_STORAGE_KEY = "mrFernandoOS.accent";
+const REDUCED_MOTION_STORAGE_KEY = "mrFernandoOS.reducedMotion";
+
+function applyAccentColor(color, persist = true) {
+  if (!color || color === "multicolor") {
+    document.documentElement.style.setProperty("--accent", "#7e4fd4");
+    document.documentElement.style.setProperty("--accent-rgb", "126, 79, 212");
+  } else {
+    document.documentElement.style.setProperty("--accent", color);
+    document.documentElement.style.setProperty("--accent-rgb", hexToRgbString(color));
+  }
+
+  document.querySelectorAll(".accent-swatch").forEach(s => {
+    s.classList.toggle("active", s.dataset.color === color);
+  });
+
+  if (persist) {
+    try {
+      localStorage.setItem(ACCENT_STORAGE_KEY, color);
+    } catch (_) { }
+  }
+}
+
+(function initAccentColor() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(ACCENT_STORAGE_KEY);
+  } catch (_) { }
+  if (saved) applyAccentColor(saved, false);
+})();
+
 document.querySelectorAll(".accent-swatch").forEach(swatch => {
 
   swatch.addEventListener("click", () => {
 
-    document.querySelectorAll(".accent-swatch").forEach(s => s.classList.remove("active"));
-    swatch.classList.add("active");
-
     const color = swatch.dataset.color;
-
-    if (color && color !== "multicolor") {
-      document.documentElement.style.setProperty("--accent", color);
-      document.documentElement.style.setProperty("--accent-rgb", hexToRgbString(color));
-    }
+    if (color) applyAccentColor(color, true);
 
   });
 
 });
+
+function applyReducedMotionPref(enabled, persist = true) {
+  const isEnabled = Boolean(enabled);
+  document.body.classList.toggle("reduce-motion", isEnabled);
+  if (persist) {
+    try {
+      localStorage.setItem(REDUCED_MOTION_STORAGE_KEY, isEnabled ? "1" : "0");
+    } catch (_) { }
+  }
+}
+
+(function initReducedMotionPref() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(REDUCED_MOTION_STORAGE_KEY);
+  } catch (_) { }
+  if (saved === "1") applyReducedMotionPref(true, false);
+})();
 
 // Toggle switches just give feedback in this demo
 document.querySelectorAll(".settings-toggle-row .switch input").forEach(toggle => {
@@ -2976,35 +3838,90 @@ document.querySelectorAll(".settings-toggle-row .switch input").forEach(toggle =
 });
 
 // =============================
-// START MENU POWER ACTIONS (Shut Down / Restart)
+// START MENU POWER ACTIONS (Lock / Sleep / Sign out / Restart / Shut Down)
 // =============================
 
 const startPowerBtn = document.getElementById("start-power-btn");
 const powerMenu = document.getElementById("power-menu");
 const powerScreen = document.getElementById("power-screen");
+const powerScreenStatus = document.getElementById("power-screen-status");
+const sleepScreen = document.getElementById("afos-sleep-screen");
+const sleepTimeEl = document.getElementById("afos-sleep-time");
 const powerMenuItems = powerMenu ? Array.from(powerMenu.querySelectorAll(".power-menu-item")) : [];
 
-const POWER_ROUTES = {
+const POWER_ROUTES = Object.freeze({
   shutdown: "../../boot-menu.html",
-  restart: "boot.html"
-};
+  restart: "boot.html",
+  signout: "lockscreen.html"
+});
 
-const SHUTDOWN_DELAY_MS = 2400;
+const SHUTDOWN_DELAY_MS = 900;
+const SIGNOUT_DELAY_MS = 650;
 const RESTART_BLACK_DELAY_MS = 3800;
 
-let powerTransitionActive = false;
-let powerRedirectTimer = null;
+function updateSleepClock() {
+  if (!sleepTimeEl) return;
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, "0");
+  const m = String(now.getMinutes()).padStart(2, "0");
+  sleepTimeEl.textContent = `${h}:${m}`;
+}
 
-function isPowerTransitionActive() {
-  return powerTransitionActive;
+function enterSleepMode() {
+  if (sleepActive || isShellBlocked() || !sleepScreen) return;
+  if (switcherActive) closeSwitcher(false);
+  dismissTransientShellMenus();
+  const focused = getFocusedWindow();
+  lockedPreFocusWinId = focused ? focused.id : null;
+
+  sleepActive = true;
+  document.body.classList.add("is-sleeping");
+  Array.from(document.body.children).forEach(child => {
+    if (child !== sleepScreen && "inert" in child) child.inert = true;
+  });
+  updateSleepClock();
+  sleepScreen.classList.remove("hidden");
+  sleepScreen.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => sleepScreen.classList.add("visible"));
+  try { sleepScreen.focus({ preventScroll: true }); } catch (_) { }
+}
+
+function wakeFromSleepMode() {
+  if (!sleepActive || !sleepScreen) return;
+  sleepActive = false;
+  document.body.classList.remove("is-sleeping");
+  Array.from(document.body.children).forEach(child => {
+    if (child !== sleepScreen && "inert" in child) child.inert = false;
+  });
+  sleepScreen.classList.remove("visible");
+  sleepScreen.classList.add("hidden");
+  sleepScreen.setAttribute("aria-hidden", "true");
+
+  const restoreTarget = lockedPreFocusWinId ? document.getElementById(lockedPreFocusWinId) : null;
+  lockedPreFocusWinId = null;
+  if (restoreTarget && isWindowVisibleOpen(restoreTarget)) {
+    focusWindow(restoreTarget, { recordRecent: false });
+  } else {
+    focusTopVisibleWindow();
+  }
+}
+
+if (sleepScreen) {
+  sleepScreen.addEventListener("click", wakeFromSleepMode);
+  sleepScreen.addEventListener("keydown", (e) => {
+    if (!sleepActive) return;
+    e.preventDefault();
+    e.stopPropagation();
+    wakeFromSleepMode();
+  });
 }
 
 function positionPowerMenu() {
   if (!startPowerBtn || !powerMenu) return;
 
   const btnRect = startPowerBtn.getBoundingClientRect();
-  const menuWidth = powerMenu.offsetWidth || 152;
-  const menuHeight = powerMenu.offsetHeight || 88;
+  const menuWidth = powerMenu.offsetWidth || 168;
+  const menuHeight = powerMenu.offsetHeight || 220;
   const padding = 8;
 
   let left = btnRect.right - menuWidth;
@@ -3020,29 +3937,51 @@ function positionPowerMenu() {
 }
 
 function openPowerMenu() {
-  if (!powerMenu || !startPowerBtn || powerTransitionActive) return;
+  if (!powerMenu || !startPowerBtn || isShellBlocked()) return;
 
-  positionPowerMenu();
   powerMenu.classList.add("open");
   powerMenu.setAttribute("aria-hidden", "false");
   startPowerBtn.setAttribute("aria-expanded", "true");
+  positionPowerMenu();
+  // Flush computed visibility so focus lands synchronously on the first menu item
+  void powerMenu.offsetWidth;
+  if (powerMenuItems[0] && typeof powerMenuItems[0].focus === "function") {
+    powerMenuItems[0].focus({ preventScroll: true });
+  }
 }
 
-function closePowerMenu() {
+function closePowerMenu({ returnFocus = false } = {}) {
   if (!powerMenu || !startPowerBtn) return;
 
   powerMenu.classList.remove("open");
   powerMenu.setAttribute("aria-hidden", "true");
   startPowerBtn.setAttribute("aria-expanded", "false");
+  if (returnFocus && typeof startPowerBtn.focus === "function") {
+    startPowerBtn.focus({ preventScroll: true });
+  }
 }
 
 function triggerPowerAction(action) {
-  if (powerTransitionActive) return;
+  if (isShellBlocked()) return;
+
+  if (action === "lock") {
+    closePowerMenu();
+    lockDesktop();
+    return;
+  }
+
+  if (action === "sleep") {
+    closePowerMenu();
+    enterSleepMode();
+    return;
+  }
 
   const destination = POWER_ROUTES[action];
   if (!destination || !powerScreen) return;
 
   powerTransitionActive = true;
+  document.body.classList.add("power-transitioning");
+  hideDockTooltip();
 
   if (startPowerBtn) startPowerBtn.disabled = true;
   powerMenuItems.forEach(item => {
@@ -3050,11 +3989,21 @@ function triggerPowerAction(action) {
   });
 
   closePowerMenu();
-  startMenu.classList.remove("open");
+  if (startMenu) {
+    startMenu.classList.remove("open");
+    startMenu.setAttribute("aria-hidden", "true");
+  }
+  if (window.afosSystemBar && typeof window.afosSystemBar.closeAllPopups === "function") {
+    window.afosSystemBar.closeAllPopups(true);
+  }
 
   if (powerRedirectTimer !== null) {
     clearTimeout(powerRedirectTimer);
     powerRedirectTimer = null;
+  }
+
+  if (powerScreenStatus) {
+    powerScreenStatus.textContent = action === "signout" ? "Signing out..." : "Shutting down...";
   }
 
   powerScreen.classList.remove("hidden", "visible", "is-black");
@@ -3066,12 +4015,13 @@ function triggerPowerAction(action) {
       window.location.href = destination;
     }, RESTART_BLACK_DELAY_MS);
   } else {
+    const delay = action === "signout" ? SIGNOUT_DELAY_MS : SHUTDOWN_DELAY_MS;
     requestAnimationFrame(() => {
       powerScreen.classList.add("visible");
     });
     powerRedirectTimer = setTimeout(() => {
       window.location.href = destination;
-    }, SHUTDOWN_DELAY_MS);
+    }, delay);
   }
 }
 
@@ -3089,6 +4039,29 @@ if (startPowerBtn && powerMenu) {
 
   powerMenu.addEventListener("click", (e) => {
     e.stopPropagation();
+  });
+
+  powerMenu.addEventListener("keydown", (e) => {
+    if (!powerMenu.classList.contains("open") || powerMenuItems.length === 0) return;
+    const currentIndex = powerMenuItems.indexOf(document.activeElement);
+
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      e.preventDefault();
+      const next = (currentIndex + 1) % powerMenuItems.length;
+      powerMenuItems[next].focus({ preventScroll: true });
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const prev = (currentIndex - 1 + powerMenuItems.length) % powerMenuItems.length;
+      powerMenuItems[prev].focus({ preventScroll: true });
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      powerMenuItems[0].focus({ preventScroll: true });
+    } else if (e.key === "End") {
+      e.preventDefault();
+      powerMenuItems[powerMenuItems.length - 1].focus({ preventScroll: true });
+    } else if (e.key === "Tab") {
+      closePowerMenu();
+    }
   });
 
   powerMenuItems.forEach(item => {
@@ -3114,6 +4087,7 @@ window.addEventListener("pageshow", (e) => {
   }
 
   powerTransitionActive = false;
+  document.body.classList.remove("power-transitioning");
   if (startPowerBtn) startPowerBtn.disabled = false;
   powerMenuItems.forEach(item => {
     item.disabled = false;

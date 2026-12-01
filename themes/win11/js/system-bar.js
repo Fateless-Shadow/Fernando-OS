@@ -36,8 +36,14 @@
   const batteryPopup = document.getElementById("afos-battery-popup");
   const afosSystemBarWifi = document.getElementById("afos-wifi-btn");
   const wifiPopup = document.getElementById("afos-wifi-popup");
+  const wifiStateLabel = document.getElementById("afos-wifi-state-label");
+  const wifiSubLabel = document.getElementById("afos-wifi-sub-label");
+  const wifiToggleBtn = document.getElementById("afos-wifi-toggle-btn");
   const afosSystemBarBluetooth = document.getElementById("afos-bluetooth-btn");
   const bluetoothPopup = document.getElementById("afos-bluetooth-popup");
+  const bluetoothBarState = document.getElementById("afos-bluetooth-bar-state");
+  const bluetoothStateLabel = document.getElementById("afos-bluetooth-state-label");
+  const bluetoothToggleBtn = document.getElementById("afos-bluetooth-toggle-btn");
   const afosSystemBarVolume = document.getElementById("afos-volume-btn");
   const volumePopup = document.getElementById("afos-volume-popup");
   const volumeSlider = document.getElementById("afos-volume-slider");
@@ -46,10 +52,20 @@
   const volumeMuteBtn = document.getElementById("afos-volume-mute-btn");
   const volumeWave1 = document.getElementById("afos-vol-wave-1");
   const volumeWave2 = document.getElementById("afos-vol-wave-2");
+  const notifBtn = document.getElementById("afos-notif-btn");
+  const notifBadge = document.getElementById("afos-notif-badge");
+  const notifPopup = document.getElementById("afos-notif-popup");
+  const notifList = document.getElementById("afos-notif-list");
+  const notifEmpty = document.getElementById("afos-notif-empty");
+  const notifClearBtn = document.getElementById("afos-notif-clear-btn");
 
   const VOLUME_SESSION_KEY = "afos.volumeLevel";
+  const WIFI_SESSION_KEY = "afos.wifiEnabled";
+  const BT_SESSION_KEY = "afos.bluetoothEnabled";
   let afosVolumeLevel = 65;
   let afosLastNonZeroVolume = 65;
+  let afosWifiEnabled = true;
+  let afosBluetoothEnabled = true;
 
   try {
     const savedVol = sessionStorage.getItem(VOLUME_SESSION_KEY);
@@ -60,6 +76,10 @@
         if (parsed > 0) afosLastNonZeroVolume = parsed;
       }
     }
+    const savedWifi = sessionStorage.getItem(WIFI_SESSION_KEY);
+    if (savedWifi === "0") afosWifiEnabled = false;
+    const savedBt = sessionStorage.getItem(BT_SESSION_KEY);
+    if (savedBt === "0") afosBluetoothEnabled = false;
   } catch (_) {}
 
   const afosCalendarState = {
@@ -77,7 +97,8 @@
     { btn: afosSystemBarBattery, popup: batteryPopup },
     { btn: afosSystemBarWifi, popup: wifiPopup },
     { btn: afosSystemBarBluetooth, popup: bluetoothPopup },
-    { btn: afosSystemBarVolume, popup: volumePopup }
+    { btn: afosSystemBarVolume, popup: volumePopup },
+    { btn: notifBtn, popup: notifPopup }
   ];
 
   // =============================
@@ -102,7 +123,12 @@
     currentBarSearchItems = [];
     if (collapse && afosSystemBarSearch) {
       afosSystemBarSearch.classList.remove("expanded");
-      if (searchInput) searchInput.value = "";
+      if (searchInput) {
+        searchInput.value = "";
+        if (document.activeElement === searchInput) {
+          searchInput.blur();
+        }
+      }
     }
   }
 
@@ -204,10 +230,34 @@
       {
         kind: "action",
         id: "action-quick-switch",
-        title: "Quick Switch (Alt + Q)",
+        title: "Quick Switch (Ctrl + Alt + Tab)",
         subtitle: "System Action",
-        keywords: ["switch", "alt+q", "alt tab", "windows"],
+        keywords: ["switch", "ctrl+alt+tab", "quick switch", "windows"],
         run: () => typeof triggerApplicationSwitcher === "function" && triggerApplicationSwitcher(1)
+      },
+      {
+        kind: "action",
+        id: "action-lock",
+        title: "Lock AF-OS (Ctrl + Alt + L)",
+        subtitle: "Power Action",
+        keywords: ["lock", "security", "lockscreen"],
+        run: () => typeof triggerPowerAction === "function" && triggerPowerAction("lock")
+      },
+      {
+        kind: "action",
+        id: "action-sleep",
+        title: "Sleep AF-OS",
+        subtitle: "Power Action",
+        keywords: ["sleep", "suspend", "standby"],
+        run: () => typeof triggerPowerAction === "function" && triggerPowerAction("sleep")
+      },
+      {
+        kind: "action",
+        id: "action-signout",
+        title: "Sign Out AF-OS",
+        subtitle: "Power Action",
+        keywords: ["sign out", "logout", "lockscreen"],
+        run: () => typeof triggerPowerAction === "function" && triggerPowerAction("signout")
       },
       {
         kind: "action",
@@ -374,10 +424,6 @@
           closeSearchResults(true);
           searchInput.blur();
         }
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        closeSearchResults(true);
-        searchInput.blur();
       }
     });
 
@@ -618,6 +664,109 @@
     });
   }
 
+  function applyWifiUI(enabled) {
+    afosWifiEnabled = Boolean(enabled);
+    if (afosSystemBarWifi) {
+      afosSystemBarWifi.classList.toggle("is-off", !afosWifiEnabled);
+      const label = afosWifiEnabled ? "Wi-Fi status: Connected, Signal Excellent" : "Wi-Fi status: Disconnected";
+      afosSystemBarWifi.setAttribute("aria-label", label);
+      afosSystemBarWifi.setAttribute("title", afosWifiEnabled ? "Wi-Fi: Connected (Excellent)" : "Wi-Fi: Disconnected");
+    }
+    if (wifiStateLabel) wifiStateLabel.textContent = afosWifiEnabled ? "Connected" : "Disconnected";
+    if (wifiSubLabel) wifiSubLabel.textContent = afosWifiEnabled ? "Signal: Excellent (Simulated)" : "Airplane / offline simulation";
+    if (wifiToggleBtn) wifiToggleBtn.textContent = afosWifiEnabled ? "Disconnect" : "Connect";
+    try { sessionStorage.setItem(WIFI_SESSION_KEY, afosWifiEnabled ? "1" : "0"); } catch (_) {}
+  }
+
+  function applyBluetoothUI(enabled) {
+    afosBluetoothEnabled = Boolean(enabled);
+    if (afosSystemBarBluetooth) {
+      afosSystemBarBluetooth.classList.toggle("is-off", !afosBluetoothEnabled);
+      const label = afosBluetoothEnabled ? "Bluetooth status: ON" : "Bluetooth status: OFF";
+      afosSystemBarBluetooth.setAttribute("aria-label", label);
+      afosSystemBarBluetooth.setAttribute("title", label);
+    }
+    if (bluetoothBarState) bluetoothBarState.textContent = afosBluetoothEnabled ? "ON" : "OFF";
+    if (bluetoothStateLabel) bluetoothStateLabel.textContent = afosBluetoothEnabled ? "Bluetooth: ON" : "Bluetooth: OFF";
+    if (bluetoothToggleBtn) bluetoothToggleBtn.textContent = afosBluetoothEnabled ? "Turn Off" : "Turn On";
+    try { sessionStorage.setItem(BT_SESSION_KEY, afosBluetoothEnabled ? "1" : "0"); } catch (_) {}
+  }
+
+  function renderNotificationsPopup() {
+    if (!notifList || !notifEmpty || !notifBadge) return;
+    const mgr = window.afosNotifications;
+    const items = mgr ? mgr.getAll() : [];
+    const unread = mgr ? mgr.getUnreadCount() : 0;
+
+    notifBadge.textContent = String(unread);
+    notifBadge.classList.toggle("hidden", unread === 0);
+    if (notifBtn) notifBtn.setAttribute("aria-label", `Notifications (${unread})`);
+    if (notifClearBtn) notifClearBtn.disabled = items.length === 0;
+
+    notifList.innerHTML = "";
+    notifEmpty.classList.toggle("hidden", items.length > 0);
+    items.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "afos-notif-item" + (item.type === "error" ? " is-error" : "");
+
+      const top = document.createElement("div");
+      top.className = "afos-notif-item-top";
+      const title = document.createElement("span");
+      title.className = "afos-notif-item-title";
+      title.textContent = item.title;
+      const time = document.createElement("span");
+      time.className = "afos-notif-item-time";
+      time.textContent = item.timestamp;
+      top.append(title, time);
+
+      const msg = document.createElement("div");
+      msg.className = "afos-notif-item-msg";
+      msg.textContent = item.message;
+
+      const dismiss = document.createElement("button");
+      dismiss.type = "button";
+      dismiss.className = "afos-notif-item-dismiss";
+      dismiss.textContent = "Dismiss";
+      dismiss.addEventListener("click", () => mgr && mgr.dismiss(item.id));
+
+      card.append(top, msg, dismiss);
+      notifList.appendChild(card);
+    });
+  }
+
+  if (wifiToggleBtn) {
+    wifiToggleBtn.addEventListener("click", () => {
+      applyWifiUI(!afosWifiEnabled);
+      document.dispatchEvent(new CustomEvent("afos:tray-change", { detail: { wifi: afosWifiEnabled, bluetooth: afosBluetoothEnabled } }));
+    });
+  }
+
+  if (bluetoothToggleBtn) {
+    bluetoothToggleBtn.addEventListener("click", () => {
+      applyBluetoothUI(!afosBluetoothEnabled);
+      document.dispatchEvent(new CustomEvent("afos:tray-change", { detail: { wifi: afosWifiEnabled, bluetooth: afosBluetoothEnabled } }));
+    });
+  }
+
+  if (notifBtn) {
+    notifBtn.addEventListener("click", () => {
+      if (notifPopup && !notifPopup.classList.contains("hidden") && window.afosNotifications) {
+        window.afosNotifications.markAllRead();
+      }
+    });
+  }
+
+  if (notifClearBtn) {
+    notifClearBtn.addEventListener("click", () => {
+      if (window.afosNotifications) window.afosNotifications.clearAll();
+    });
+  }
+
+  document.addEventListener("afos:notifications-change", renderNotificationsPopup);
+
+  applyWifiUI(afosWifiEnabled);
+  applyBluetoothUI(afosBluetoothEnabled);
+  renderNotificationsPopup();
   applyVolumeUI(afosVolumeLevel);
   updateClockDisplay(new Date());
 
@@ -627,6 +776,10 @@
     hasOpenPopup,
     updateClockDisplay,
     getVolumeLevel: () => afosVolumeLevel,
+    isWifiEnabled: () => afosWifiEnabled,
+    setWifiEnabled: applyWifiUI,
+    isBluetoothEnabled: () => afosBluetoothEnabled,
+    setBluetoothEnabled: applyBluetoothUI,
     getBarHeight: () => afosSystemBar.offsetHeight || 36
   };
 })();

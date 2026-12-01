@@ -98,6 +98,12 @@ function completeUnlock() {
     unlockArea.style.opacity = "0";
 
     setTimeout(() => {
+      if (window.self !== window.top && window.parent) {
+        try {
+          window.parent.postMessage({ type: "afos:lockscreen-unlocked" }, "*");
+          return;
+        } catch (_) { }
+      }
       window.location.href = "homescreen.html";
     }, 400);
   }, 300);
