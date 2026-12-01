@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <title>Mr.Fernando OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/homescreen.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 </head>
@@ -12,30 +15,24 @@
 
 <div class="desktop">
 
-    <div class="clockBox">
-        <h1 id="day">SUNDAY</h1>
-        <p id="date">10 MARCH, 2024</p>
-        <p id="time">12:00 AM</p>
-    </div>
-
     <div class="icon-column">
 
-        <button class="icon" data-window="grow-window" data-type="app">
+        <button class="icon" data-app="click-to-grow" data-window="grow-window" data-type="app">
             <img src="assets/icons/flower.png" alt="Click To Grow Flower" />
             <span>Click To Grow</span>
         </button>
 
-        <button class="icon" data-window="about-window" data-type="card">
+        <button class="icon" data-app="about" data-window="about-window" data-type="card">
             <img src="assets/icons/Aboutme.png" alt="About Andrew" />
             <span>About Me</span>
         </button>
 
-        <button class="icon" data-window="cmd-window" data-type="app">
+        <button class="icon" data-app="terminal" data-window="cmd-window" data-type="app">
             <img src="assets/icons/arch.png">
             <span>Terminal</span>
         </button>
 
-        <button class="icon" data-window="explorer-window" data-type="app">
+        <button class="icon" data-app="files" data-window="explorer-window" data-type="app">
             <img src="assets/icons/File.png" alt="Files" />
             <span>Files</span>
         </button>
@@ -558,12 +555,12 @@ Click anywhere on the canvas to grow a new flower, and use the “clean the scre
                         <span>Auto</span>
                     </button>
 
-                    <button class="appearance-option active" data-theme="light">
+                    <button class="appearance-option" data-theme="light">
                         <div class="appearance-preview light"></div>
                         <span>Light</span>
                     </button>
 
-                    <button class="appearance-option" data-theme="dark">
+                    <button class="appearance-option active" data-theme="dark">
                         <div class="appearance-preview dark"></div>
                         <span>Dark</span>
                     </button>
@@ -755,123 +752,234 @@ Click anywhere on the canvas to grow a new flower, and use the “clean the scre
 </div>
 
 
-<!-- TASKBAR -->
+<header id="afos-system-bar" class="afos-system-bar" role="banner" aria-label="AF-OS System Bar">
 
-<div class="taskbar">
+    <!-- LEFT SECTION -->
+    <div class="afos-system-bar__left">
 
-    <button id="start-button" class="taskbar-icon">
-        <img src="assets/images/logo.png">
-    </button>
-
-    <div class="input-wrapper" id="task-search">
-
-        <button class="search-icon" id="search-toggle">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <button id="afos-start-trigger" class="afos-bar-brand" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="start-menu" aria-label="Open AF-OS Start Menu" title="Start Menu">
+            <img src="assets/images/logo.png" alt="">
+            <span>AF-OS</span>
         </button>
 
-        <input placeholder="Search..." class="input" type="text" id="taskbar-search-input" autocomplete="off">
+        <div id="afos-bar-search" class="afos-system-bar__search">
+            <button id="afos-search-trigger" class="afos-search-toggle" type="button" aria-label="Search AF-OS" title="Search apps, projects, settings">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span class="afos-search-label">Search</span>
+            </button>
+            <input id="afos-bar-search-input" class="afos-search-input" type="text" placeholder="Search AF-OS..." aria-label="Search applications, projects, settings, and actions" aria-autocomplete="list" aria-controls="afos-search-results" autocomplete="off">
+            <div id="afos-search-results" class="afos-search-results hidden" role="listbox" aria-label="Search results"></div>
+        </div>
+
+        <nav class="afos-bar-links" aria-label="Quick links">
+            <button id="afos-link-github" class="afos-bar-btn" type="button" aria-label="Open GitHub profile" title="GitHub">GitHub</button>
+            <button id="afos-link-linkedin" class="afos-bar-btn" type="button" aria-label="Open LinkedIn profile" title="LinkedIn">LinkedIn</button>
+            <button id="afos-link-help" class="afos-bar-btn" type="button" aria-label="Open AF-OS Help" title="AF-OS Help">Help</button>
+        </nav>
 
     </div>
 
-    <div id="taskbar-apps"></div>
+    <!-- CENTER SECTION -->
+    <div class="afos-system-bar__center">
+        <div id="afos-clock-zone" class="afos-clock-zone">
+            <button id="afos-clock-trigger" class="afos-system-bar__clock" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-calendar-popup" aria-label="Toggle AF-OS Calendar" title="Hover or click to view calendar">
+                <span id="afos-system-bar-clock">MON · 01 DEC · 00:00:00</span>
+            </button>
 
+            <div id="afos-calendar-popup" class="afos-bar-popup afos-calendar-popup hidden" role="dialog" aria-label="AF-OS Calendar" aria-hidden="true">
+                <div class="afos-cal-header">
+                    <button id="afos-cal-prev" class="afos-cal-nav" type="button" aria-label="Previous month">&#8249;</button>
+                    <button id="afos-cal-title" class="afos-cal-title" type="button" title="Jump to current month">DECEMBER 2026</button>
+                    <button id="afos-cal-next" class="afos-cal-nav" type="button" aria-label="Next month">&#8250;</button>
+                </div>
+                <div class="afos-cal-weekdays" aria-hidden="true">
+                    <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+                </div>
+                <div id="afos-cal-grid" class="afos-cal-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT SECTION -->
+    <div class="afos-system-bar__right">
+
+        <div class="afos-status-item">
+            <button id="afos-battery-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-battery-popup" aria-label="Battery status: 85% simulated" title="Battery: 85% (Simulated)">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="7" width="18" height="10" rx="2"/>
+                    <line x1="22" y1="10" x2="22" y2="14"/>
+                    <rect x="4" y="9" width="12" height="6" rx="1" fill="currentColor" stroke="none"/>
+                </svg>
+                <span>85%</span>
+            </button>
+            <div id="afos-battery-popup" class="afos-bar-popup afos-status-popup hidden" role="dialog" aria-label="Battery details" aria-hidden="true">
+                <div class="afos-popup-title">Battery</div>
+                <div class="afos-popup-value">85%</div>
+                <div class="afos-popup-sub">Simulated power state</div>
+            </div>
+        </div>
+
+        <div class="afos-status-item">
+            <button id="afos-wifi-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-wifi-popup" aria-label="Wi-Fi status: Connected, Signal Excellent" title="Wi-Fi: Connected (Excellent)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 8.5a16 16 0 0 1 20 0"/>
+                    <path d="M5.5 12a11 11 0 0 1 13 0"/>
+                    <path d="M9 15.5a6 6 0 0 1 6 0"/>
+                    <circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/>
+                </svg>
+            </button>
+            <div id="afos-wifi-popup" class="afos-bar-popup afos-status-popup hidden" role="dialog" aria-label="Wi-Fi details" aria-hidden="true">
+                <div class="afos-popup-title">Wi-Fi</div>
+                <div class="afos-popup-value">Connected</div>
+                <div class="afos-popup-sub">Signal: Excellent (Simulated)</div>
+            </div>
+        </div>
+
+        <div class="afos-status-item">
+            <button id="afos-bluetooth-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-bluetooth-popup" aria-label="Bluetooth status: ON" title="Bluetooth: ON (Simulated)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/>
+                </svg>
+                <span>ON</span>
+            </button>
+            <div id="afos-bluetooth-popup" class="afos-bar-popup afos-status-popup hidden" role="dialog" aria-label="Bluetooth details" aria-hidden="true">
+                <div class="afos-popup-title">Bluetooth</div>
+                <div class="afos-popup-value">Bluetooth: ON</div>
+                <div class="afos-popup-sub">Simulated radio state</div>
+            </div>
+        </div>
+
+        <div class="afos-status-item">
+            <button id="afos-volume-btn" class="afos-system-bar__status" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="afos-volume-popup" aria-label="Volume control: 65%" title="Volume: 65%">
+                <svg id="afos-volume-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path id="afos-vol-wave-1" d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                    <path id="afos-vol-wave-2" d="M18.5 5.5a9 9 0 0 1 0 13"/>
+                </svg>
+                <span id="afos-volume-bar-pct">65%</span>
+            </button>
+            <div id="afos-volume-popup" class="afos-bar-popup afos-volume-popup hidden" role="dialog" aria-label="Volume control" aria-hidden="true">
+                <div class="afos-volume-header">
+                    <span class="afos-popup-title">Volume</span>
+                    <span id="afos-volume-value" class="afos-volume-value">65%</span>
+                </div>
+                <div class="afos-volume-controls">
+                    <button id="afos-volume-mute-btn" class="afos-volume-mute-btn" type="button" aria-label="Toggle mute" title="Mute / Unmute">Mute</button>
+                    <input id="afos-volume-slider" class="afos-volume-slider" type="range" min="0" max="100" value="65" aria-label="Simulated system volume">
+                </div>
+                <div class="afos-popup-sub">Session audio level (simulated)</div>
+            </div>
+        </div>
+
+    </div>
+
+</header>
+
+<div class="window hidden window-app" id="help-window">
+    <div class="window-header">
+        <div class="window-controls">
+            <button class="close-btn close" aria-label="Close window"></button>
+            <button class="min-btn minimize" aria-label="Minimize window"></button>
+            <button class="max-btn maximize" aria-label="Maximize window"></button>
+        </div>
+        <span>AF-OS Help</span>
+    </div>
+    <div class="window-body help-body">
+        <div class="help-section">
+            <h3>Opening &amp; Searching</h3>
+            <ul>
+                <li>Click <strong>AF-OS</strong> on the top-left bar to open the Start Menu (Pinned, Recent, Categories).</li>
+                <li>Hover or click <strong>Search</strong> in the system bar to find apps, projects, settings, or actions.</li>
+            </ul>
+        </div>
+        <div class="help-section">
+            <h3>Window Controls</h3>
+            <ul>
+                <li><strong>Move:</strong> Drag any window title bar.</li>
+                <li><strong>Snap:</strong> Drag to the left, right, top edge, or corners to snap.</li>
+                <li><strong>Maximize / Restore:</strong> Double-click a title bar or use the maximize control.</li>
+                <li><strong>Resize:</strong> Drag any window edge or corner.</li>
+            </ul>
+        </div>
+        <div class="help-section">
+            <h3>Shortcuts &amp; System Bar</h3>
+            <ul>
+                <li><strong>Alt + Q</strong> or <strong>Ctrl + Alt + Tab:</strong> Quick Switch between open &amp; minimized windows.</li>
+                <li><strong>Esc:</strong> Close popups/menus or minimize the active window.</li>
+                <li><strong>Clock:</strong> Hover or click for the calendar; click status icons for simulated controls.</li>
+            </ul>
+        </div>
+    </div>
 </div>
 
 
 <!-- START MENU -->
 
-<div id="start-menu">
+<div id="start-menu" role="dialog" aria-label="Start Menu" aria-hidden="true">
 
-    <div class="start-rail">
-        <span class="rail-icon active" title="All Applications">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a1 1 0 0 1 1-1h4l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z"/></svg>
-        </span>
-        <span class="rail-icon" title="About">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>
-        </span>
-        <span class="rail-icon" title="Projects">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="11" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="3" y1="13" x2="21" y2="13"/></svg>
-        </span>
-        <span class="rail-icon" title="Files">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-        </span>
-        <span class="rail-icon" title="Terminal">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10" rx="1.5"/><path d="M2 19h20"/></svg>
-        </span>
-        <span class="rail-icon" title="Photos">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2h6l2 2h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.2"/></svg>
-        </span>
+    <div class="start-rail" role="tablist" aria-label="Application categories">
+        <button type="button" class="rail-icon active" data-category="all" title="All Applications" aria-label="All Applications" aria-selected="true" role="tab">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </button>
+        <button type="button" class="rail-icon" data-category="applications" title="Applications" aria-label="Applications" aria-selected="false" role="tab">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="4" y1="9" x2="20" y2="9"/></svg>
+        </button>
+        <button type="button" class="rail-icon" data-category="projects" title="Projects" aria-label="Projects" aria-selected="false" role="tab">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="11" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="3" y1="13" x2="21" y2="13"/></svg>
+        </button>
+        <button type="button" class="rail-icon" data-category="system" title="System" aria-label="System" aria-selected="false" role="tab">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="10" rx="1.5"/><path d="M2 19h20"/></svg>
+        </button>
+        <button type="button" class="rail-icon" data-category="social" title="Social" aria-label="Social" aria-selected="false" role="tab">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>
+        </button>
     </div>
 
     <div class="start-content">
 
         <div class="start-top">
-            <span class="start-title">All Applications</span>
-            <input type="text" placeholder="Application name" id="start-search-input" autocomplete="off">
+            <span class="start-title" id="start-category-title">All Applications</span>
+            <input type="text" placeholder="Search apps & projects" id="start-search-input" aria-label="Search applications and projects" autocomplete="off">
         </div>
 
-        <div class="start-grid">
+        <div class="start-scroll-area">
 
-            <button class="icon" data-window="about-window" data-type="card">
-                <img src="assets/icons/Aboutme.png">
-                <span>About</span>
-            </button>
+            <div class="start-section" id="start-pinned-section">
+                <div class="start-section-header">
+                    <span class="start-section-label">Pinned</span>
+                </div>
+                <div class="start-pinned-grid" id="start-pinned-grid"></div>
+            </div>
 
-            <button class="icon" data-window="portfolio-window" data-type="social">
-                <img src="assets/icons/project.png">
-                <span>Project</span>
-            </button>
+            <div class="start-section hidden" id="start-recent-section">
+                <div class="start-section-header">
+                    <span class="start-section-label">Recent</span>
+                </div>
+                <div class="start-recent-list" id="start-recent-list"></div>
+            </div>
 
-            <button class="icon" data-window="cmd-window" data-type="app">
-                <img src="assets/icons/arch.png">
-                <span>Terminal</span>
-            </button>
+            <div class="start-section" id="start-apps-section">
+                <div class="start-section-header">
+                    <span class="start-section-label" id="start-list-label">All</span>
+                </div>
+                <div class="start-grid" id="start-grid"></div>
+            </div>
 
-            <button class="icon" data-window="grow-window" data-type="app">
-                <img src="assets/icons/flower.png">
-                <span>Click To Grow</span>
-            </button>
+            <div id="start-search-empty" class="hidden" style="text-align:center; opacity:0.65; padding: 14px; font-size: 13px;">
+                No matching applications found
+            </div>
 
-            <button class="icon" data-window="git-window" data-type="social">
-                <img src="assets/icons/git.png">
-                <span>GitHub</span>
-            </button>
-
-            <button class="icon" data-window="linkedin-window" data-type="social">
-                <img src="assets/icons/linkedin.png">
-                <span>LinkedIn</span>
-            </button>
-
-            <button class="icon" data-window="instagram-window" data-type="social">
-                <img src="assets/icons/Instagram.png">
-                <span>Instagram</span>
-            </button>
-
-            <button class="icon" data-window="explorer-window" data-type="app">
-                <img src="assets/icons/File.png">
-                <span>Files</span>
-            </button>
-
-            <button class="icon" data-window="games-window" data-type="app">
-                <img src="assets/icons/games.jfif">
-                <span>Games</span>
-            </button>
-
-        </div>
-
-        <div id="start-search-empty" class="hidden" style="text-align:center; opacity:0.6; padding: 12px; font-size: 13px;">
-            No apps found
         </div>
 
         <div class="start-bottom">
-            <button id="start-settings-btn"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.7 7.7 0 0 0-1.7-1L15 3.6h-4l-.4 2.4a7.7 7.7 0 0 0-1.7 1l-2.3-.9-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.75 1.7 1l.4 2.4h4l.4-2.4c.6-.25 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z"/></svg>Settings</button>
-            <button><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M12 2v8"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>Power</button>
+            <button id="start-settings-btn" type="button" aria-label="Open Settings"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.7 7.7 0 0 0-1.7-1L15 3.6h-4l-.4 2.4a7.7 7.7 0 0 0-1.7 1l-2.3-.9-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.75 1.7 1l.4 2.4h4l.4-2.4c.6-.25 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5z"/></svg>Settings</button>
+            <button id="start-power-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="power-menu" aria-label="Power options"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;"><path d="M12 2v8"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>Power</button>
         </div>
 
     </div>
 
 </div>
-<div id="desktop-menu" class="taskbar-menu">
+<div id="desktop-menu" class="context-menu">
 
 <button onclick="location.reload()">Refresh</button>
 
@@ -889,14 +997,55 @@ About Samurai OS
 
 </div>
 
+<div id="power-menu" class="power-menu" role="menu" aria-label="Power options" aria-hidden="true">
+    <button type="button" class="power-menu-item" data-power-action="shutdown" role="menuitem">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v8"/>
+            <path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>
+        </svg>
+        <span>Shut Down</span>
+    </button>
+    <button type="button" class="power-menu-item" data-power-action="restart" role="menuitem">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+        </svg>
+        <span>Restart</span>
+    </button>
+</div>
+
+<div id="power-screen" class="power-screen hidden" aria-hidden="true">
+    <div class="power-screen-content">
+        <img src="assets/images/logo.png" alt="AF-OS Logo" class="power-screen-logo">
+        <div class="power-screen-brand">AF-OS</div>
+        <div class="power-screen-status" role="status" aria-live="polite">Shutting down...</div>
+        <div class="power-screen-loader" aria-hidden="true">
+            <div class="power-screen-progress"></div>
+        </div>
+    </div>
+</div>
+
+<div id="snap-preview" class="snap-preview hidden" aria-hidden="true"></div>
+
 <div id="toast-container"></div>
 
-<div id="window-switcher" class="hidden">
-    <div id="window-switcher-cards"></div>
+<div id="window-switcher" class="hidden" role="dialog" aria-modal="true" aria-label="AF-OS Quick Switch" aria-hidden="true">
+    <div class="switcher-panel">
+        <div class="switcher-header">
+            <span class="switcher-title">AF-OS Quick Switch</span>
+            <span class="switcher-hint">Alt + Q &nbsp;Quick Switch</span>
+        </div>
+        <div id="window-switcher-cards" role="listbox" aria-label="Open applications"></div>
+        <div class="switcher-footer">
+            <span id="window-switcher-selected" class="switcher-selected-name"></span>
+            <span class="switcher-controls-hint">Enter Open · Esc Cancel</span>
+        </div>
+    </div>
 </div>
 
 <script src="js/config.js"></script>
 <script src="js/homescreen.js"></script>
+<script src="js/system-bar.js"></script>
 
 </body>
 </html>
