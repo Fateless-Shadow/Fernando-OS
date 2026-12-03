@@ -919,7 +919,7 @@
       settingsDynamicPane.appendChild(makeSettingsCard("Search & Quick Switch", (c) => {
         const p = document.createElement("p");
         p.className = "settings-pane-copy";
-        p.textContent = "Use Start Menu, Top Bar Search, or Ctrl + Alt + Tab to jump between open applications.";
+        p.textContent = "Use Start Menu, Top Bar Search, or Ctrl + Alt + Q to jump between open applications.";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "afos-inline-btn is-primary";

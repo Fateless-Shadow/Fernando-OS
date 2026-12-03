@@ -2755,8 +2755,9 @@ if (cmdOutput) {
 // wallpapers array now lives in js/config.js
 const WALLPAPER_STORAGE_KEY = "mrFernandoOS.wallpaper";
 
-// The wallpaper actually shown on the desktop right now.
-let currentWallpaper = localStorage.getItem(WALLPAPER_STORAGE_KEY) || wallpapers[0];
+// The wallpaper actually shown on the desktop right now (ignore stale missing paths).
+const savedWallpaper = localStorage.getItem(WALLPAPER_STORAGE_KEY);
+let currentWallpaper = (savedWallpaper && wallpapers.includes(savedWallpaper)) ? savedWallpaper : wallpapers[0];
 
 // The wallpaper the user picked in Settings but hasn't applied yet
 // (applied = swapped onto the desktop when the Settings window is minimized).
@@ -2845,7 +2846,7 @@ function hideDesktopContextMenu() {
 if (desktop && menu) {
 
   desktop.addEventListener("contextmenu", (e) => {
-    if (isShellBlocked() || e.target.closest(".window, #start-menu, #afos-system-bar, #afos-app-dock")) {
+    if (isShellBlocked() || e.target.closest(".window, #start-menu, #afos-system-bar, #afos-app-dock, #afos-snow-sweeper")) {
       return;
     }
 
@@ -3478,6 +3479,12 @@ window.addEventListener("blur", () => {
   }
 });
 
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && switcherActive) {
+    closeSwitcher(false);
+  }
+});
+
 // Returns the currently-focused (highest z-index, visible) window, if any.
 function getFocusedWindow() {
 
@@ -3507,15 +3514,112 @@ function getFocusedWindow() {
 
 }
 
-const AFOS_SHORTCUTS = Object.freeze([
-  Object.freeze({ id: "quick-switch", combo: "Ctrl+Alt+Tab", action: "Quick Switch" }),
-  Object.freeze({ id: "close-window", combo: "Ctrl+Shift+W", action: "Close active window" }),
-  Object.freeze({ id: "open-files", combo: "Ctrl+Alt+E", action: "Open Files" }),
-  Object.freeze({ id: "show-desktop", combo: "Ctrl+Alt+D", action: "Show Desktop" }),
-  Object.freeze({ id: "open-settings", combo: "Ctrl+Alt+I", action: "Open Settings" }),
-  Object.freeze({ id: "lock-os", combo: "Ctrl+Alt+L", action: "Lock AF-OS" }),
-  Object.freeze({ id: "dismiss", combo: "Esc", action: "Close active menu/dialog/overlay" })
+// Single centralized shortcut definitions used by both UI metadata and keyboard dispatch
+const AFOS_SHORTCUT_DEFINITIONS = Object.freeze([
+  Object.freeze({
+    id: "quick-switch",
+    combo: "Ctrl+Alt+Q",
+    displayCombo: "Ctrl+Alt+Q",
+    action: "Quick Switch",
+    allowInInput: false,
+    allowRepeat: true,
+    preventAlways: true,
+    listed: true,
+    run: () => triggerApplicationSwitcher(1)
+  }),
+  Object.freeze({
+    id: "quick-switch-back",
+    combo: "Ctrl+Alt+Shift+Q",
+    displayCombo: "Ctrl+Alt+Shift+Q",
+    action: "Quick Switch (Previous)",
+    allowInInput: false,
+    allowRepeat: true,
+    preventAlways: true,
+    listed: false,
+    run: () => triggerApplicationSwitcher(-1)
+  }),
+  Object.freeze({
+    id: "open-files",
+    combo: "Ctrl+Alt+E",
+    displayCombo: "Ctrl+Alt+E",
+    action: "Open Files",
+    allowInInput: false,
+    allowRepeat: false,
+    preventAlways: true,
+    listed: true,
+    run: () => {
+      dismissTransientShellMenus();
+      return Boolean(launchApp("files"));
+    }
+  }),
+  Object.freeze({
+    id: "open-settings",
+    combo: "Ctrl+Alt+I",
+    displayCombo: "Ctrl+Alt+I",
+    action: "Open Settings",
+    allowInInput: false,
+    allowRepeat: false,
+    preventAlways: true,
+    listed: true,
+    run: () => {
+      dismissTransientShellMenus();
+      return Boolean(launchApp("settings"));
+    }
+  }),
+  Object.freeze({
+    id: "show-desktop",
+    combo: "Ctrl+Alt+D",
+    displayCombo: "Ctrl+Alt+D",
+    action: "Show Desktop",
+    allowInInput: false,
+    allowRepeat: false,
+    preventAlways: true,
+    listed: true,
+    run: () => toggleShowDesktop()
+  }),
+  Object.freeze({
+    id: "lock-os",
+    combo: "Ctrl+Alt+L",
+    displayCombo: "Ctrl+Alt+L",
+    action: "Lock AF-OS",
+    allowInInput: false,
+    allowRepeat: false,
+    preventAlways: true,
+    listed: true,
+    run: () => lockDesktop()
+  }),
+  Object.freeze({
+    id: "close-window",
+    combo: "Ctrl+Alt+W",
+    displayCombo: "Ctrl+Alt+W",
+    action: "Close active window",
+    allowInInput: false,
+    allowRepeat: false,
+    preventAlways: true,
+    listed: true,
+    run: () => {
+      if (switcherActive) closeSwitcher(false);
+      return closeActiveWindow();
+    }
+  }),
+  Object.freeze({
+    id: "dismiss",
+    combo: "Escape",
+    displayCombo: "Esc",
+    action: "Close active menu/dialog/overlay",
+    allowInInput: true,
+    allowRepeat: false,
+    preventAlways: false,
+    listed: true,
+    run: () => dismissActiveOverlay()
+  })
 ]);
+
+const AFOS_SHORTCUTS = Object.freeze(
+  AFOS_SHORTCUT_DEFINITIONS
+    .filter(def => def.listed)
+    .map(def => Object.freeze({ id: def.id, combo: def.displayCombo, action: def.action }))
+);
 
 function normalizeShortcutKeyName(e) {
   if (!e) return "";
@@ -3556,57 +3660,12 @@ function getNormalizedShortcutCombo(e) {
   return parts.join("+");
 }
 
-const AFOS_SHORTCUT_DISPATCH = Object.freeze({
-  "Ctrl+Alt+Tab": Object.freeze({
-    id: "quick-switch",
-    allowInInput: false,
-    run: () => triggerApplicationSwitcher(1)
-  }),
-  "Ctrl+Alt+Shift+Tab": Object.freeze({
-    id: "quick-switch-back",
-    allowInInput: false,
-    run: () => triggerApplicationSwitcher(-1)
-  }),
-  "Ctrl+Shift+W": Object.freeze({
-    id: "close-window",
-    allowInInput: false,
-    run: () => {
-      if (switcherActive) closeSwitcher(false);
-      return closeActiveWindow();
-    }
-  }),
-  "Ctrl+Alt+E": Object.freeze({
-    id: "open-files",
-    allowInInput: false,
-    run: () => {
-      dismissTransientShellMenus();
-      return Boolean(launchApp("files"));
-    }
-  }),
-  "Ctrl+Alt+D": Object.freeze({
-    id: "show-desktop",
-    allowInInput: false,
-    run: () => toggleShowDesktop()
-  }),
-  "Ctrl+Alt+I": Object.freeze({
-    id: "open-settings",
-    allowInInput: false,
-    run: () => {
-      dismissTransientShellMenus();
-      return Boolean(launchApp("settings"));
-    }
-  }),
-  "Ctrl+Alt+L": Object.freeze({
-    id: "lock-os",
-    allowInInput: false,
-    run: () => lockDesktop()
-  }),
-  "Escape": Object.freeze({
-    id: "dismiss",
-    allowInInput: true,
-    run: () => dismissActiveOverlay()
-  })
-});
+const AFOS_SHORTCUT_DISPATCH = Object.freeze(
+  AFOS_SHORTCUT_DEFINITIONS.reduce((map, def) => {
+    map[def.combo] = def;
+    return map;
+  }, {})
+);
 
 function handleShortcutKeyDown(e) {
   if (isShellBlocked()) return;
@@ -3614,8 +3673,14 @@ function handleShortcutKeyDown(e) {
   const metaPressed = hasMetaModifier(e);
   const keyName = normalizeShortcutKeyName(e);
 
-  // While Quick Switch is open, Tab / Shift+Tab / ArrowLeft / ArrowRight cycles and Enter commits cleanly
-  if (switcherActive && !metaPressed && (keyName === "Tab" || keyName === "Enter" || keyName === "ArrowRight" || keyName === "ArrowLeft")) {
+  // While Quick Switch is open, Arrows / plain Tab / Enter navigate or commit without touching Alt+Tab or Ctrl+Alt+Tab
+  if (
+    switcherActive &&
+    !metaPressed &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    (keyName === "Tab" || keyName === "Enter" || keyName === "ArrowRight" || keyName === "ArrowLeft")
+  ) {
     e.preventDefault();
     e.stopPropagation();
     if (keyName === "Enter") {
@@ -3635,13 +3700,13 @@ function handleShortcutKeyDown(e) {
     return;
   }
 
-  if (e.repeat) {
-    e.preventDefault();
+  if (e.repeat && !shortcut.allowRepeat) {
+    if (shortcut.preventAlways) e.preventDefault();
     return;
   }
 
   const handled = shortcut.run(e);
-  if (handled) {
+  if (handled || shortcut.preventAlways) {
     e.preventDefault();
     e.stopPropagation();
   }
@@ -4099,3 +4164,137 @@ window.addEventListener("pageshow", (e) => {
     powerScreen.setAttribute("aria-hidden", "true");
   }
 });
+
+// Mount shared seasonal snow engine on Home Screen (Nov 15 - Jan 26)
+if (window.afosSeasonalSnow) {
+  const broomEl = document.getElementById("afos-broom");
+  const dustbinEl = document.getElementById("afos-dustbin");
+
+  const syncCleanToolsVisibility = () => {
+    if (!broomEl || !dustbinEl || !window.afosSeasonalSnow) return;
+    const st = window.afosSeasonalSnow.getSeasonState();
+    const visible = Boolean(window.afosSeasonalSnow.isWinterDate() && st.cleanEnabled);
+    broomEl.classList.toggle("hidden", !visible);
+    dustbinEl.classList.toggle("hidden", !visible);
+    if (!visible) {
+      broomEl.classList.remove("is-dragging");
+      broomEl.style.left = "";
+      broomEl.style.top = "";
+      dustbinEl.classList.remove("is-hot", "is-receiving");
+    }
+  };
+
+  window.afosSeasonalSnow.mount({
+    surface: "homescreen",
+    zIndex: 2
+  });
+
+  if (broomEl && dustbinEl && window.afosSeasonalSnow.isWinterDate()) {
+    let sweeping = false;
+    let lastClientX = 0;
+    let lastClientY = 0;
+    let grabOffsetX = 19;
+    let grabOffsetY = 19;
+    let receiveTimer = null;
+
+    const triggerDustbinReceive = () => {
+      dustbinEl.classList.add("is-receiving");
+      if (receiveTimer) clearTimeout(receiveTimer);
+      receiveTimer = setTimeout(() => {
+        dustbinEl.classList.remove("is-receiving");
+        receiveTimer = null;
+      }, 220);
+    };
+
+    const resetBroomPosition = () => {
+      broomEl.classList.remove("is-dragging");
+      broomEl.style.left = "";
+      broomEl.style.top = "";
+      dustbinEl.classList.remove("is-hot");
+    };
+
+    const handleSweepMove = (clientX, clientY) => {
+      if (!sweeping) return;
+      const st = window.afosSeasonalSnow.getSeasonState();
+      if (!st.cleanEnabled) {
+        sweeping = false;
+        resetBroomPosition();
+        return;
+      }
+
+      const w = window.innerWidth || 1280;
+      const h = window.innerHeight || 720;
+      const topBarEl = document.getElementById("afos-system-bar");
+      const topLimit = topBarEl ? Math.ceil(topBarEl.getBoundingClientRect().bottom) + 2 : 30;
+      const broomW = broomEl.offsetWidth || 38;
+      const broomH = broomEl.offsetHeight || 38;
+
+      // Full vertical freedom between top system bar and hard ground floor (no fixed height limit)
+      const x = Math.max(0, Math.min(w - broomW, clientX - grabOffsetX));
+      const y = Math.max(topLimit, Math.min(h - broomH, clientY - grabOffsetY));
+      broomEl.style.left = `${x}px`;
+      broomEl.style.top = `${y}px`;
+
+      const dx = clientX - lastClientX;
+      const dy = clientY - lastClientY;
+      lastClientX = clientX;
+      lastClientY = clientY;
+
+      const broomRect = broomEl.getBoundingClientRect();
+      const dustbinRect = dustbinEl.getBoundingClientRect();
+      const nearDustbin =
+        broomRect.right >= dustbinRect.left - 14 &&
+        broomRect.left <= dustbinRect.right + 14 &&
+        broomRect.bottom >= dustbinRect.top - 18;
+      dustbinEl.classList.toggle("is-hot", nearDustbin);
+
+      const result = window.afosSeasonalSnow.pushSnow({
+        broomRect,
+        dx,
+        dy,
+        dustbinRect
+      });
+
+      if (result && result.disposed > 0) {
+        triggerDustbinReceive();
+      }
+    };
+
+    broomEl.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0) return;
+      const st = window.afosSeasonalSnow.getSeasonState();
+      if (!st.cleanEnabled) return;
+      ev.preventDefault();
+      const rect = broomEl.getBoundingClientRect();
+      grabOffsetX = Math.max(4, Math.min(rect.width - 4, ev.clientX - rect.left));
+      grabOffsetY = Math.max(4, Math.min(rect.height - 4, ev.clientY - rect.top));
+      lastClientX = ev.clientX;
+      lastClientY = ev.clientY;
+      sweeping = true;
+      broomEl.classList.add("is-dragging");
+      broomEl.style.left = `${rect.left}px`;
+      broomEl.style.top = `${rect.top}px`;
+      if (broomEl.setPointerCapture) {
+        try {
+          broomEl.setPointerCapture(ev.pointerId);
+        } catch (_) {}
+      }
+    });
+
+    window.addEventListener("pointermove", (ev) => {
+      if (sweeping) handleSweepMove(ev.clientX, ev.clientY);
+    });
+
+    const stopSweeping = () => {
+      if (!sweeping) return;
+      sweeping = false;
+      resetBroomPosition();
+    };
+
+    window.addEventListener("pointerup", stopSweeping);
+    window.addEventListener("pointercancel", stopSweeping);
+
+    document.addEventListener("afos:season-state-change", syncCleanToolsVisibility);
+    syncCleanToolsVisibility();
+  }
+}

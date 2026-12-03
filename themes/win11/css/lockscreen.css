@@ -54,7 +54,10 @@ body {
 /* 🔥 CLOCK STYLE */
 @font-face {
   font-family: 'Anurati';
-  src: url('../assets/fonts/Anurati-Regular.otf');
+  src: url('../../../assets/fonts/Anurati-Regular.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
 }
 
 .clockBox {

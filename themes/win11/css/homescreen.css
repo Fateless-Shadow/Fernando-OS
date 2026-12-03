@@ -69,7 +69,7 @@ body {
   padding-top: var(--afos-bar-height, 36px);
   box-sizing: border-box;
   background-color: var(--af-bg, #111319);
-  background-image: url('../assets/images/img-1.jfif');
+  background-image: url('../assets/images/img-1.jpg');
   background-repeat: no-repeat;
   background-position: center center;
   background-attachment: fixed;
@@ -128,6 +128,7 @@ body {
 
 .icon-column {
   position: relative;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   padding: 20px;
@@ -2150,7 +2151,10 @@ body.window-dragging iframe {
 
 @font-face {
   font-family: 'Anurati';
-  src: url('../assets/fonts/Anurati-Regular.otf');
+  src: url('../../../assets/fonts/Anurati-Regular.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
 }
 
 /* START MENU */
@@ -6161,4 +6165,172 @@ body.reduce-motion *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
+}
+
+.afos-season-tray.hidden {
+  display: none;
+}
+
+.afos-season-trigger {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: 26px;
+  padding: 2px 7px;
+  line-height: 1;
+}
+
+.afos-season-line {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+}
+
+.afos-season-popup {
+  width: 222px;
+}
+
+.afos-season-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.afos-season-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--af-text);
+}
+
+.afos-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 7px 2px 3px;
+  border-radius: 999px;
+  border: 1px solid var(--af-border-strong);
+  background: var(--af-surface-subtle);
+  color: var(--af-text-muted);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  min-width: 66px;
+  justify-content: space-between;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.afos-switch-track {
+  width: 26px;
+  height: 15px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.16s ease;
+}
+
+.afos-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: transform 0.16s ease;
+}
+
+.afos-switch.is-on {
+  border-color: rgba(var(--accent-rgb, 126, 79, 212), 0.65);
+  background: rgba(var(--accent-rgb, 126, 79, 212), 0.16);
+  color: var(--af-text);
+}
+
+.afos-switch.is-on .afos-switch-track {
+  background: var(--accent, #7e4fd4);
+}
+
+.afos-switch.is-on .afos-switch-knob {
+  transform: translateX(11px);
+}
+
+.afos-switch:focus-visible {
+  outline: 2px solid var(--accent, #7e4fd4);
+  outline-offset: 2px;
+}
+
+/* AF-OS Physical Broom (bottom-left) & Dustbin (bottom-right), winter + Clean = ON only */
+.afos-broom,
+.afos-dustbin {
+  position: fixed;
+  bottom: 14px;
+  z-index: 15;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--af-surface, rgba(20, 22, 32, 0.72));
+  border: 1px solid var(--af-border-strong, rgba(255, 255, 255, 0.14));
+  color: var(--af-text, #eef2ff);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  user-select: none;
+}
+
+.afos-broom.hidden,
+.afos-dustbin.hidden {
+  display: none;
+}
+
+.afos-broom {
+  left: 16px;
+  cursor: grab;
+  padding: 0;
+  touch-action: none;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.afos-broom:hover,
+.afos-broom:focus-visible {
+  border-color: rgba(var(--accent-rgb, 126, 79, 212), 0.65);
+  outline: none;
+}
+
+.afos-broom.is-dragging {
+  cursor: grabbing;
+  z-index: 25;
+  right: auto;
+  bottom: auto;
+  transform: rotate(-16deg) scale(1.06);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+}
+
+.afos-dustbin {
+  right: 16px;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.afos-dustbin.is-hot {
+  transform: scale(1.08);
+  border-color: rgba(var(--accent-rgb, 126, 79, 212), 0.85);
+  background: rgba(var(--accent-rgb, 126, 79, 212), 0.24);
+}
+
+.afos-dustbin.is-receiving {
+  transform: scale(1.14);
+  border-color: rgba(var(--accent-rgb, 126, 79, 212), 0.95);
+  background: rgba(var(--accent-rgb, 126, 79, 212), 0.32);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb, 126, 79, 212), 0.2), 0 8px 20px rgba(0, 0, 0, 0.28);
 }

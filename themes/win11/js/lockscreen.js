@@ -241,8 +241,13 @@ function spawnPetal() {
   requestAnimationFrame(animate);
 }
 
-setInterval(spawnPetal, 500);
-for (let i = 0; i < 8; i++) setTimeout(spawnPetal, i * 180);
+if (window.afosSeasonalSnow && window.afosSeasonalSnow.isWinterDate()) {
+  if (petalContainer) petalContainer.style.display = "none";
+  window.afosSeasonalSnow.mount({ surface: "lockscreen", zIndex: 2 });
+} else {
+  setInterval(spawnPetal, 500);
+  for (let i = 0; i < 8; i++) setTimeout(spawnPetal, i * 180);
+}
 
 /* ================= CLOCK ================= */
 function updateClock() {

@@ -7,17 +7,17 @@
 // =============================
 
 const wallpapers = [
-  "assets/images/img-1.jfif",
+  "assets/images/img-1.jpg",
   "assets/images/img-2.jpg",
   "assets/images/img-3.jpg",
   "assets/images/img-4.jpg",
-  "assets/images/img-5.jfif",
+  "assets/images/img-5.jpg",
   "assets/images/img-6.jpg",
   "assets/images/img-7.jpg",
   "assets/images/img-8.jpg",
   "assets/images/img-9.jpg",
-  "assets/images/img-17.jpg",
-  "assets/images/img-01.jpg",
+  "assets/images/img-10.jpeg",
+  "assets/images/img-11.jpg",
   "assets/images/atul-vinayak-hZioHCEWSAE-unsplash.jpg"
 ];
 

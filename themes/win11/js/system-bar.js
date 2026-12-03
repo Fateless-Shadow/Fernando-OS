@@ -32,6 +32,12 @@
   const calGridEl = document.getElementById("afos-cal-grid");
 
   // Right status controls
+  const seasonTrayItem = document.getElementById("afos-season-tray-item");
+  const seasonBtn = document.getElementById("afos-season-btn");
+  const seasonPopup = document.getElementById("afos-season-popup");
+  const seasonSnowfallToggle = document.getElementById("afos-season-snowfall-toggle");
+  const seasonGroundToggle = document.getElementById("afos-season-ground-toggle");
+  const seasonCleanToggle = document.getElementById("afos-season-clean-toggle");
   const afosSystemBarBattery = document.getElementById("afos-battery-btn");
   const batteryPopup = document.getElementById("afos-battery-popup");
   const afosSystemBarWifi = document.getElementById("afos-wifi-btn");
@@ -94,6 +100,7 @@
   let currentBarSearchItems = [];
 
   const statusPopupPairs = [
+    { btn: seasonBtn, popup: seasonPopup },
     { btn: afosSystemBarBattery, popup: batteryPopup },
     { btn: afosSystemBarWifi, popup: wifiPopup },
     { btn: afosSystemBarBluetooth, popup: bluetoothPopup },
@@ -230,9 +237,9 @@
       {
         kind: "action",
         id: "action-quick-switch",
-        title: "Quick Switch (Ctrl + Alt + Tab)",
+        title: "Quick Switch (Ctrl + Alt + Q)",
         subtitle: "System Action",
-        keywords: ["switch", "ctrl+alt+tab", "quick switch", "windows"],
+        keywords: ["switch", "ctrl+alt+q", "quick switch", "windows"],
         run: () => typeof triggerApplicationSwitcher === "function" && triggerApplicationSwitcher(1)
       },
       {
@@ -764,6 +771,54 @@
 
   document.addEventListener("afos:notifications-change", renderNotificationsPopup);
 
+  function syncSwitchControl(btn, checked) {
+    if (!btn) return;
+    btn.classList.toggle("is-on", Boolean(checked));
+    btn.setAttribute("aria-checked", checked ? "true" : "false");
+    const label = btn.querySelector(".afos-switch-state");
+    if (label) label.textContent = checked ? "ON" : "OFF";
+  }
+
+  function syncSeasonControlUI() {
+    const snowApi = window.afosSeasonalSnow;
+    const isWinter = Boolean(snowApi && snowApi.isWinterDate());
+    if (seasonTrayItem) {
+      seasonTrayItem.classList.toggle("hidden", !isWinter);
+    }
+    if (!snowApi || !isWinter) return;
+    const st = snowApi.getSeasonState();
+    syncSwitchControl(seasonSnowfallToggle, st.snowfallEnabled);
+    syncSwitchControl(seasonGroundToggle, st.groundSnowEnabled);
+    syncSwitchControl(seasonCleanToggle, st.cleanEnabled);
+  }
+
+  seasonSnowfallToggle?.addEventListener("click", () => {
+    const snowApi = window.afosSeasonalSnow;
+    if (!snowApi) return;
+    const curr = snowApi.getSeasonState();
+    snowApi.setSnowfallEnabled(!curr.snowfallEnabled);
+    syncSeasonControlUI();
+  });
+
+  seasonGroundToggle?.addEventListener("click", () => {
+    const snowApi = window.afosSeasonalSnow;
+    if (!snowApi) return;
+    const curr = snowApi.getSeasonState();
+    snowApi.setGroundSnowEnabled(!curr.groundSnowEnabled);
+    syncSeasonControlUI();
+  });
+
+  seasonCleanToggle?.addEventListener("click", () => {
+    const snowApi = window.afosSeasonalSnow;
+    if (!snowApi) return;
+    const curr = snowApi.getSeasonState();
+    snowApi.setCleanEnabled(!curr.cleanEnabled);
+    syncSeasonControlUI();
+  });
+
+  document.addEventListener("afos:season-state-change", syncSeasonControlUI);
+
+  syncSeasonControlUI();
   applyWifiUI(afosWifiEnabled);
   applyBluetoothUI(afosBluetoothEnabled);
   renderNotificationsPopup();
