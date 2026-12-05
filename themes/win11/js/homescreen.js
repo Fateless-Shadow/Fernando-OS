@@ -3754,14 +3754,16 @@ document.getElementById("desktop-settings-btn")?.addEventListener("click", openS
 
 // Settings pane switching & search handled cleanly by js/portfolio-apps.js
 
-// Appearance (Auto / Light / Dark) selection — propagates to global AF-OS chrome
+// Appearance (Auto / Light / Dark / Windows XP) selection — propagates to global AF-OS chrome
 const APPEARANCE_STORAGE_KEY = "mrFernandoOS.appearance";
+const XP_THEME_WALLPAPER = "../winxp/assets/wallpapers/Home_screen.png";
 const appearanceMediaQuery = typeof window.matchMedia === "function"
   ? window.matchMedia("(prefers-color-scheme: dark)")
   : null;
 let currentAppearanceMode = "dark";
 
 function resolveAppearanceTheme(mode) {
+  if (mode === "winxp") return "winxp";
   if (mode === "auto") {
     return appearanceMediaQuery && !appearanceMediaQuery.matches ? "light" : "dark";
   }
@@ -3769,12 +3771,19 @@ function resolveAppearanceTheme(mode) {
 }
 
 function applyAppearanceMode(mode, persist = true) {
-  const validMode = (mode === "light" || mode === "dark" || mode === "auto") ? mode : "dark";
+  const validMode = (mode === "light" || mode === "dark" || mode === "auto" || mode === "winxp") ? mode : "dark";
   currentAppearanceMode = validMode;
 
   const resolvedTheme = resolveAppearanceTheme(validMode);
   document.body.dataset.theme = resolvedTheme;
   document.body.dataset.appearanceMode = validMode;
+
+  const desktopEl = document.querySelector(".desktop");
+  if (desktopEl && typeof currentWallpaper === "string" && currentWallpaper) {
+    desktopEl.style.backgroundImage = resolvedTheme === "winxp"
+      ? `url('${XP_THEME_WALLPAPER}')`
+      : `url('${currentWallpaper}')`;
+  }
 
   document.querySelectorAll(".appearance-option").forEach(option => {
     option.classList.toggle("active", option.dataset.theme === validMode);
@@ -3792,8 +3801,9 @@ document.querySelectorAll(".appearance-option").forEach(option => {
   option.addEventListener("click", () => {
 
     const theme = option.dataset.theme;
+    const labels = { auto: "Auto", light: "Light", dark: "Dark", winxp: "Windows XP" };
     applyAppearanceMode(theme, true);
-    showToast(`Appearance set to ${theme.charAt(0).toUpperCase() + theme.slice(1)}`);
+    showToast(`Appearance set to ${labels[theme] || theme}`);
 
   });
 
@@ -3817,7 +3827,7 @@ if (appearanceMediaQuery) {
   try {
     saved = localStorage.getItem(APPEARANCE_STORAGE_KEY);
   } catch (_) { }
-  const initialMode = (saved === "light" || saved === "dark" || saved === "auto") ? saved : "dark";
+  const initialMode = (saved === "light" || saved === "dark" || saved === "auto" || saved === "winxp") ? saved : "dark";
   applyAppearanceMode(initialMode, false);
 })();
 

@@ -1,0 +1,6 @@
+0000000000000000000000000000000000000000 94bf5ce42ae27d6533cc2e27cf56c4b6e5bb9231 Andrew <andrewafdo@gmail.com> 1767883646 +0530	commit (initial): Initial commit
+94bf5ce42ae27d6533cc2e27cf56c4b6e5bb9231 94bf5ce42ae27d6533cc2e27cf56c4b6e5bb9231 Andrew <andrewafdo@gmail.com> 1767883832 +0530	Branch: renamed refs/heads/main to refs/heads/main
+94bf5ce42ae27d6533cc2e27cf56c4b6e5bb9231 5d424bebae9cd4027d8f3999384bb0a7462edfbb Andrew <andrewafdo@gmail.com> 1767884454 +0530	commit: Added the portfolio-image in images[folder] for readme.md file
+5d424bebae9cd4027d8f3999384bb0a7462edfbb 4404e2a79af72bcac80e04671ca78089c32b8d04 Andrew <andrewafdo@gmail.com> 1767884552 +0530	pull --rebase origin main (finish): refs/heads/main onto 7d41401103f9caf27cd5557c6a7d3c7d4adfe6b2
+4404e2a79af72bcac80e04671ca78089c32b8d04 3ff0472ce013ac5c6fe0cb09c8f8aad0d9eb18db Andrew <andrewafdo@gmail.com> 1767886956 +0530	commit: solved the white pop between intro and boot
+3ff0472ce013ac5c6fe0cb09c8f8aad0d9eb18db 0f35aad56e1536b687c33eba0c900e898f324529 Andrew <andrewafdo@gmail.com> 1767886980 +0530	pull --rebase origin main (finish): refs/heads/main onto ad3951e8a804950e955a87b0d607c2563e9eb398

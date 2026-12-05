@@ -1,0 +1,495 @@
+/* ==========================================================
+   AF-OS — WINDOWS XP LUNA THEME (SCOPED TO data-theme="winxp")
+   Reuses AF-OS tokens, windows, system bar, dock & Start Menu.
+   Zero global selectors outside body[data-theme="winxp"].
+   ========================================================== */
+
+body[data-theme="winxp"] {
+  --accent: #245edb;
+  --accent-rgb: 36, 94, 219;
+
+  --af-bg: #3a6ea5;
+  --af-surface: rgba(236, 233, 216, 0.96);
+  --af-surface-elevated: #ece9d8;
+  --af-dock-surface: #245edb;
+  --af-surface-subtle: rgba(49, 106, 197, 0.08);
+  --af-surface-hover: rgba(49, 106, 197, 0.16);
+  --af-window-chrome: #0a246a;
+  --af-window-border: #0054e3;
+  --af-app-surface: #ece9d8;
+  --af-app-sidebar: #d3e5fa;
+  --af-app-card: #ffffff;
+  --af-app-card-subtle: #f5f4ee;
+  --af-text: #111827;
+  --af-text-muted: #2d3748;
+  --af-text-subtle: #526072;
+  --af-border: #aca899;
+  --af-border-strong: #003c74;
+  --af-hover: rgba(49, 106, 197, 0.18);
+  --af-shadow: 0 12px 28px rgba(0, 20, 64, 0.34);
+
+  font-family: Tahoma, "Trebuchet MS", Verdana, Arial, sans-serif;
+  color: var(--af-text);
+}
+
+/* Desktop wallpaper & classic XP icon typography */
+body[data-theme="winxp"] .desktop {
+  background-color: #3a6ea5;
+}
+
+body[data-theme="winxp"] .desktop .icon-column .icon {
+  border-radius: 4px;
+  color: #ffffff;
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0, 0, 0, 0.65);
+}
+
+body[data-theme="winxp"] .desktop .icon-column .icon:hover,
+body[data-theme="winxp"] .desktop .icon-column .icon.is-selected {
+  background: rgba(49, 106, 197, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+/* Top System Bar — classic XP Luna royal blue gradient */
+body[data-theme="winxp"] .afos-system-bar {
+  background: linear-gradient(
+    180deg,
+    #4c8ef7 0%,
+    #245edb 12%,
+    #2257d0 82%,
+    #163d9b 100%
+  );
+  border-bottom: 1px solid #0b2868;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.28);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: Tahoma, "Trebuchet MS", Arial, sans-serif;
+}
+
+body[data-theme="winxp"] .afos-bar-btn,
+body[data-theme="winxp"] .afos-system-bar__clock,
+body[data-theme="winxp"] .afos-system-bar__status {
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+  border-radius: 3px;
+}
+
+body[data-theme="winxp"] .afos-bar-btn:hover,
+body[data-theme="winxp"] .afos-bar-btn:focus-visible,
+body[data-theme="winxp"] .afos-system-bar__clock:hover,
+body[data-theme="winxp"] .afos-system-bar__status:hover,
+body[data-theme="winxp"] .afos-system-bar__status[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+/* Classic XP Green Start Trigger in System Bar */
+body[data-theme="winxp"] #afos-start-trigger {
+  background: linear-gradient(180deg, #62c462 0%, #3d9e3d 52%, #297729 100%);
+  border: 1px solid #134a13;
+  border-radius: 4px 10px 10px 4px;
+  color: #ffffff;
+  font-weight: 700;
+  font-style: italic;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  gap: 6px;
+}
+
+body[data-theme="winxp"] #afos-start-trigger::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border-radius: 2px;
+  background: url("../assets/ui/start-menu.jpg") center/cover no-repeat;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+
+body[data-theme="winxp"] #afos-start-trigger img {
+  display: none;
+}
+
+body[data-theme="winxp"] #afos-start-trigger:hover,
+body[data-theme="winxp"] #afos-start-trigger[aria-expanded="true"] {
+  background: linear-gradient(180deg, #74d474 0%, #48af48 52%, #318931 100%);
+  border-color: #0e3a0e;
+}
+
+/* XP Search box in bar */
+body[data-theme="winxp"] .afos-system-bar__search {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 3px;
+}
+
+body[data-theme="winxp"] .afos-search-toggle {
+  color: #ffffff;
+}
+
+body[data-theme="winxp"] .afos-system-bar__search:hover,
+body[data-theme="winxp"] .afos-system-bar__search:focus-within,
+body[data-theme="winxp"] .afos-system-bar__search.expanded {
+  background: #ffffff;
+  border-color: #003c74;
+}
+
+body[data-theme="winxp"] .afos-system-bar__search:hover .afos-search-toggle,
+body[data-theme="winxp"] .afos-system-bar__search:focus-within .afos-search-toggle,
+body[data-theme="winxp"] .afos-system-bar__search.expanded .afos-search-toggle,
+body[data-theme="winxp"] .afos-system-bar__search.expanded .afos-search-input,
+body[data-theme="winxp"] .afos-system-bar__search:focus-within .afos-search-input,
+body[data-theme="winxp"] .afos-system-bar__search:hover .afos-search-input {
+  color: #111827;
+}
+
+/* XP Sky-blue System Tray Capsule */
+body[data-theme="winxp"] .afos-system-bar__right {
+  background: linear-gradient(180deg, #1b94e8 0%, #1278c9 62%, #0c5aa1 100%);
+  border-left: 1px solid #0b4782;
+  padding: 2px 6px;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+body[data-theme="winxp"] .afos-season-btn {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+body[data-theme="winxp"] .afos-season-btn:hover,
+body[data-theme="winxp"] .afos-season-btn[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+/* Bar Popovers, Search Results, Notifications, Calendar */
+body[data-theme="winxp"] .afos-search-results,
+body[data-theme="winxp"] .afos-calendar-popup,
+body[data-theme="winxp"] .afos-status-popup,
+body[data-theme="winxp"] .afos-volume-popup,
+body[data-theme="winxp"] .afos-notifications-popup,
+body[data-theme="winxp"] .afos-season-popup,
+body[data-theme="winxp"] .desktop-menu,
+body[data-theme="winxp"] .explorer-context-menu {
+  background: #ece9d8;
+  border: 2px solid #0054e3;
+  border-radius: 4px;
+  color: #111827;
+  box-shadow: 0 8px 22px rgba(0, 20, 64, 0.36);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+body[data-theme="winxp"] .afos-search-item:hover,
+body[data-theme="winxp"] .afos-search-item.active,
+body[data-theme="winxp"] .desktop-menu button:hover,
+body[data-theme="winxp"] .explorer-ctx-item:hover {
+  background: #316ac5;
+  color: #ffffff;
+  border-color: #316ac5;
+}
+
+body[data-theme="winxp"] .afos-search-item:hover .afos-search-item-meta,
+body[data-theme="winxp"] .afos-search-item.active .afos-search-item-meta {
+  color: #e5efff;
+}
+
+/* Windows XP Luna Frame & Titlebar */
+body[data-theme="winxp"] .window {
+  background: #ece9d8;
+  border: 3px solid #7a96df;
+  border-radius: 8px 8px 3px 3px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  font-family: Tahoma, "Trebuchet MS", Arial, sans-serif;
+}
+
+body[data-theme="winxp"] .window.window-active {
+  border-color: #0054e3;
+  box-shadow: 0 12px 30px rgba(0, 24, 80, 0.45);
+}
+
+body[data-theme="winxp"] .window.maximized {
+  border-radius: 0;
+  border: 2px solid #0054e3;
+}
+
+body[data-theme="winxp"] .window-header {
+  background: linear-gradient(
+    180deg,
+    #7798db 0%,
+    #9ab7ec 14%,
+    #88a7e1 78%,
+    #6d8ed2 100%
+  );
+  color: #e8effc;
+  border-bottom: 1px solid #597bc3;
+  border-radius: 4px 4px 0 0;
+  padding: 5px 8px;
+  font-family: "Trebuchet MS", Tahoma, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+body[data-theme="winxp"] .window.window-active .window-header {
+  background: linear-gradient(
+    180deg,
+    #0058ee 0%,
+    #3593ff 8%,
+    #288eff 20%,
+    #127dff 45%,
+    #036afc 78%,
+    #004ec9 100%
+  );
+  color: #ffffff;
+  border-bottom: 1px solid #00389e;
+  text-shadow: 1px 1px 1px rgba(0, 20, 72, 0.85);
+}
+
+/* XP Beveled Square Window Control Buttons (keep right or existing flex order cleanly) */
+body[data-theme="winxp"] .window-controls {
+  gap: 4px;
+}
+
+body[data-theme="winxp"] .window-controls button {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.28);
+  font-size: 0;
+}
+
+body[data-theme="winxp"] .window-controls .close {
+  background: linear-gradient(180deg, #f07b62 0%, #dc4323 55%, #b52208 100%);
+}
+
+body[data-theme="winxp"] .window-controls .minimize,
+body[data-theme="winxp"] .window-controls .maximize {
+  background: linear-gradient(180deg, #62a5ff 0%, #2670e8 55%, #124bb5 100%);
+}
+
+body[data-theme="winxp"] .window-controls .close::after,
+body[data-theme="winxp"] .window-controls .minimize::after,
+body[data-theme="winxp"] .window-controls .maximize::after {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-family: Tahoma, Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+body[data-theme="winxp"] .window-controls .close::after {
+  content: "×";
+  font-size: 14px;
+}
+
+body[data-theme="winxp"] .window-controls .minimize::after {
+  content: "–";
+  font-size: 13px;
+}
+
+body[data-theme="winxp"] .window-controls .maximize::after {
+  content: "□";
+  font-size: 11px;
+}
+
+body[data-theme="winxp"] .window-body {
+  background: #ece9d8;
+  color: #111827;
+}
+
+/* Keep Terminal classic black/green matrix look */
+body[data-theme="winxp"] #cmd-window .cmd-body {
+  background: #000000;
+  color: #00ff00;
+  font-family: Consolas, monospace;
+}
+
+/* XP Start Menu Chrome */
+body[data-theme="winxp"] #start-menu {
+  background: #ffffff;
+  border: 2px solid #0054e3;
+  border-top: 8px solid #1f5fd6;
+  border-bottom: 6px solid #245edb;
+  border-radius: 6px;
+  box-shadow: 0 12px 28px rgba(0, 20, 72, 0.45);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: Tahoma, "Trebuchet MS", Arial, sans-serif;
+}
+
+body[data-theme="winxp"] .start-rail {
+  background: #d3e5fa;
+  border-right: 1px solid #8eb3e6;
+}
+
+body[data-theme="winxp"] .rail-icon {
+  color: #173f84;
+  border-radius: 4px;
+}
+
+body[data-theme="winxp"] .rail-icon:hover,
+body[data-theme="winxp"] .rail-icon:focus-visible {
+  background: #b7d2f5;
+  color: #0a246a;
+}
+
+body[data-theme="winxp"] .rail-icon.active {
+  background: #316ac5;
+  border-color: #1f4f9e;
+  color: #ffffff;
+}
+
+body[data-theme="winxp"] .start-app-row:hover,
+body[data-theme="winxp"] .start-app-row.selected {
+  background: #316ac5;
+  border-radius: 3px;
+}
+
+body[data-theme="winxp"] .start-app-row:hover .icon,
+body[data-theme="winxp"] .start-app-row.selected .icon,
+body[data-theme="winxp"] .start-app-row:hover .start-app-cat,
+body[data-theme="winxp"] .start-app-row.selected .start-app-cat {
+  color: #ffffff;
+}
+
+/* XP Luna Bottom Dock */
+body[data-theme="winxp"] .afos-app-dock {
+  background: linear-gradient(180deg, #3168d5 0%, #245edb 50%, #1941a5 100%);
+  border: 1px solid #0b2868;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 18px rgba(0, 0, 0, 0.38);
+  border-radius: 8px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body[data-theme="winxp"] .afos-dock-item {
+  border-radius: 5px;
+}
+
+body[data-theme="winxp"] .afos-dock-item.is-inactive {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+body[data-theme="winxp"] .afos-dock-item.is-active {
+  background: #173d91;
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+body[data-theme="winxp"] .afos-dock-tooltip {
+  background: #ffffe1;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 3px;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+/* XP Controls, Settings, Explorer & Portfolio Buttons */
+body[data-theme="winxp"] .settings-sidebar {
+  background: #d3e5fa;
+  border-right: 1px solid #8eb3e6;
+}
+
+body[data-theme="winxp"] .settings-nav-item.active {
+  background: #316ac5;
+  color: #ffffff;
+  border-radius: 3px;
+}
+
+body[data-theme="winxp"] .settings-main,
+body[data-theme="winxp"] .explorer-window-body,
+body[data-theme="winxp"] .explorer-grid {
+  background: #ece9d8;
+}
+
+body[data-theme="winxp"] .settings-card,
+body[data-theme="winxp"] .project-card,
+body[data-theme="winxp"] .about-card,
+body[data-theme="winxp"] .help-body,
+body[data-theme="winxp"] .sysinfo-body {
+  background: #ffffff;
+  border-color: #b8b4a4;
+  border-radius: 4px;
+}
+
+body[data-theme="winxp"] .afos-inline-btn,
+body[data-theme="winxp"] a.afos-inline-btn,
+body[data-theme="winxp"] .wallpaper-apply-btn,
+body[data-theme="winxp"] .explorer-nav-btn,
+body[data-theme="winxp"] .explorer-view-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #ece9d8 85%, #d6d0bc 100%);
+  border: 1px solid #003c74;
+  border-radius: 3px;
+  color: #000000;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+body[data-theme="winxp"] .afos-inline-btn:hover,
+body[data-theme="winxp"] .wallpaper-apply-btn:hover:not(:disabled),
+body[data-theme="winxp"] .explorer-nav-btn:hover:not(:disabled),
+body[data-theme="winxp"] .explorer-view-btn:hover {
+  border-color: #e68b2c;
+  box-shadow: inset 0 0 0 1px #ffd089;
+}
+
+body[data-theme="winxp"] .afos-inline-btn.is-primary,
+body[data-theme="winxp"] a.afos-inline-btn.is-primary {
+  background: linear-gradient(180deg, #4b8bf5 0%, #245edb 88%, #1a4bb8 100%);
+  border-color: #003c74;
+  color: #ffffff;
+}
+
+body[data-theme="winxp"] .explorer-sidebar {
+  background: #d3e5fa;
+  border-right: 1px solid #8eb3e6;
+}
+
+body[data-theme="winxp"] .explorer-row.is-selected,
+body[data-theme="winxp"] .explorer-tile.is-selected {
+  background: #316ac5;
+  color: #ffffff;
+}
+
+body[data-theme="winxp"] .explorer-row.is-selected .explorer-cell-meta {
+  color: #e6efff;
+}
+
+/* Quick Switch & Toasts */
+body[data-theme="winxp"] .switcher-panel {
+  background: #ece9d8;
+  border: 3px solid #0054e3;
+  border-radius: 6px;
+  color: #111827;
+  box-shadow: 0 12px 30px rgba(0, 20, 64, 0.45);
+}
+
+body[data-theme="winxp"] .switcher-card.selected {
+  background: #316ac5;
+  border-color: #003c74;
+  color: #ffffff;
+}
+
+body[data-theme="winxp"] .switcher-card.selected .switcher-card-title {
+  color: #ffffff;
+}
+
+body[data-theme="winxp"] .toast {
+  background: #ffffe1;
+  color: #000000;
+  border: 1px solid #003c74;
+  border-radius: 4px;
+  font-family: Tahoma, Arial, sans-serif;
+}

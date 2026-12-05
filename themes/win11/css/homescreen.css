@@ -1552,6 +1552,12 @@ body.window-dragging iframe {
   background: linear-gradient(90deg, #eceef3 0 50%, #1c1c1e 50% 100%);
 }
 
+.appearance-preview.winxp {
+  background:
+    linear-gradient(135deg, #3b9c3b 0 28%, transparent 28% 100%) 0 100% / 100% 14px no-repeat,
+    linear-gradient(180deg, #0058ee 0 14px, #3b8eed 14px 36px, #4ea432 36px 100%);
+}
+
 .appearance-option.active .appearance-preview {
   border-color: var(--accent, #7e4fd4);
 }
