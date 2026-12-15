@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>404 — Page Not Found | AF-OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080a0f;
+      --surface: rgba(14, 18, 27, 0.56);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f5f8;
+      --text-secondary: #98a2b6;
+      --text-subtle: #667084;
+      --accent-focus: #66b8ff;
+      --btn-bg: #f4f6f9;
+      --btn-hover: #ffffff;
+      --btn-text: #0a0d14;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% 15%, rgba(62, 118, 194, 0.05), transparent 70%),
+        radial-gradient(ellipse 45% 40% at 88% 88%, rgba(102, 184, 255, 0.045), transparent 70%);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(24px, 5vh, 56px) clamp(20px, 5vw, 72px);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: clamp(24px, 4vw, 40px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+    }
+
+    .status-code {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .message {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 56ch;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.12), 0 8px 18px rgba(0, 0, 0, 0.42);
+      white-space: nowrap;
+      transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cta:hover {
+      background: var(--btn-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.2), 0 10px 22px rgba(0, 0, 0, 0.5);
+    }
+
+    .cta:focus-visible {
+      outline: 2px solid var(--accent-focus);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 560px) {
+      .actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+
+      .hint {
+        text-align: center;
+      }
+
+      .cta {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cta {
+        transition: none;
+      }
+
+      .cta:hover {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="shell">
+    <div class="status-row">
+      <span>AF-OS // SYSTEM ROUTE ERROR</span>
+      <span class="status-code">HTTP 404</span>
+    </div>
+    <h1>404 — Page Not Found</h1>
+    <p class="message">
+      The requested address could not be resolved. Check the URL or return to the main AF-OS entry screen.
+    </p>
+    <div class="actions">
+      <span class="hint">TARGET: / (Homepage)</span>
+      <a class="cta" href="/">Return to homepage <span aria-hidden="true">→</span></a>
+    </div>
+  </main>
+</body>
+
+</html>
